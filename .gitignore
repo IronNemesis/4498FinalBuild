@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env*
+!.env.example
+API Keys/
+.DS_Store
+supabase/.temp/
+*.tsbuildinfo
+BUS4498_Skill_Builder.html
