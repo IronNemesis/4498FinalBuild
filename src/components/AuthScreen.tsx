@@ -20,7 +20,10 @@ export default function AuthScreen({ children }: { children: ReactNode }) {
           <h1>
             Every lesson, <em>covered.</em>
           </h1>
-          <p>Bookings arrive from FareHarbor, get matched to an available instructor, and are tracked until someone accepts – long before the client reaches the beach.</p>
+          <p>
+            Bookings arrive from FareHarbor, get matched to an available instructor, and are tracked
+            until someone accepts – long before the client reaches the beach.
+          </p>
           <div className="auth-points">
             <div>
               <span className="pt">

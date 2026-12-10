@@ -70,13 +70,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [session, signOut])
 
-  const user = session ? db.users.find((u) => u.id === session.userId) ?? null : null
+  const user = session ? (db.users.find((u) => u.id === session.userId) ?? null) : null
   // An account made inactive while signed in loses access.
   useEffect(() => {
-    if (session && user && !user.active) signOut('Your account has been made inactive. Contact the owner.')
+    if (session && user && !user.active)
+      signOut('Your account has been made inactive. Contact the owner.')
   }, [session, user, signOut])
 
-  return <Ctx.Provider value={{ user: user && user.active ? user : null, signIn, signOut, notice }}>{children}</Ctx.Provider>
+  return (
+    <Ctx.Provider value={{ user: user && user.active ? user : null, signIn, signOut, notice }}>
+      {children}
+    </Ctx.Provider>
+  )
 }
 
 export const useAuth = () => useContext(Ctx)

@@ -27,10 +27,28 @@ import {
 import { deadlineLine, lessonBlock, lessonLine, nextId, sendEmail } from './mail.ts'
 import { notifyFreeInstructors } from './scheduler.ts'
 import { commit } from './store.ts'
-import { DAY, HOUR, MIN, combine, dayKey, fmtDate, fmtDateTime, fmtRange, hmToMin, toHM } from './time.ts'
+import {
+  DAY,
+  HOUR,
+  MIN,
+  combine,
+  dayKey,
+  fmtDate,
+  fmtDateTime,
+  fmtRange,
+  hmToMin,
+  toHM,
+} from './time.ts'
 
-const ok = <T = undefined>(value?: T, message?: string): Result<T> => ({ ok: true, value: value as T, message })
-const fail = (error: string, extra: Partial<Extract<Result, { ok: false }>> = {}): Result<never> => ({
+const ok = <T = undefined>(value?: T, message?: string): Result<T> => ({
+  ok: true,
+  value: value as T,
+  message,
+})
+const fail = (
+  error: string,
+  extra: Partial<Extract<Result, { ok: false }>> = {},
+): Result<never> => ({
   ok: false,
   error,
   ...extra,
@@ -56,7 +74,8 @@ function newPosition(db: DB, state: Position['state']): Position {
   }
 }
 
-const names = (db: DB, ids: string[]) => ids.map((id) => userById(db, id)?.name ?? '?').join(', ') || 'None'
+const names = (db: DB, ids: string[]) =>
+  ids.map((id) => userById(db, id)?.name ?? '?').join(', ') || 'None'
 
 /* ───────────────────────── UC-5 Import Booking from FareHarbor ───────────────────────── */
 
@@ -78,7 +97,8 @@ function missingFieldsOf(input: BookingInput): string[] {
   if (!input.type) m.push('Lesson type')
   if (!input.location) m.push('Meeting location')
   if (!input.groupSize) m.push('Group size')
-  if (!input.clients.length || input.clients.some((c) => !c.firstName || !c.lastName)) m.push('Client names')
+  if (!input.clients.length || input.clients.some((c) => !c.firstName || !c.lastName))
+    m.push('Client names')
   return m
 }
 
@@ -86,7 +106,11 @@ export function importBooking(input: BookingInput): Result<{ lessonId: string; u
   return commit((db, t) => importInternal(db, t, input))
 }
 
-function importInternal(db: DB, t: number, input: BookingInput): Result<{ lessonId: string; updated: boolean }> {
+function importInternal(
+  db: DB,
+  t: number,
+  input: BookingInput,
+): Result<{ lessonId: string; updated: boolean }> {
   {
     // E1: already imported → treat as an update.
     const existing = db.lessons.find((l) => l.bookingNumber === input.bookingNumber)
@@ -122,7 +146,8 @@ function importInternal(db: DB, t: number, input: BookingInput): Result<{ lesson
     }
     const required = instructorsRequired(lesson.groupSize)
     const late = start - t < ACCEPT_WINDOW
-    for (let i = 0; i < required; i++) lesson.positions.push(newPosition(db, late ? 'available' : 'unassigned'))
+    for (let i = 0; i < required; i++)
+      lesson.positions.push(newPosition(db, late ? 'available' : 'unassigned'))
     log(lesson, t, 'FareHarbor', 'Booking', '—', `Imported via ${lesson.source}`)
     db.lessons.push(lesson)
 
@@ -136,7 +161,10 @@ function importInternal(db: DB, t: number, input: BookingInput): Result<{ lesson
         t,
         { lessonId: lesson.id, link: { label: 'Open lesson', path: `/lesson/${lesson.id}` } },
       )
-      return ok({ lessonId: lesson.id, updated: false }, 'Imported with missing details (Needs review).')
+      return ok(
+        { lessonId: lesson.id, updated: false },
+        'Imported with missing details (Needs review).',
+      )
     }
     if (late) notifyFreeInstructors(db, lesson, t)
     sendEmail(
@@ -145,9 +173,18 @@ function importInternal(db: DB, t: number, input: BookingInput): Result<{ lesson
       `${late ? '⚠ Late booking' : 'New booking'}: ${lessonLine(lesson)}`,
       `${late ? 'This booking starts in less than 24 hours, so it went straight to the Available lessons for any free instructor to claim.\n\n' : ''}${lessonBlock(lesson)}\n\nStatus: ${late ? 'Available' : 'Unassigned'}\nInstructors required: ${required}`,
       t,
-      { lessonId: lesson.id, link: { label: late ? 'Open dashboard' : 'Assign this lesson', path: late ? '/dashboard' : `/assign?lesson=${lesson.id}` } },
+      {
+        lessonId: lesson.id,
+        link: {
+          label: late ? 'Open dashboard' : 'Assign this lesson',
+          path: late ? '/dashboard' : `/assign?lesson=${lesson.id}`,
+        },
+      },
     )
-    return ok({ lessonId: lesson.id, updated: false }, late ? 'Late booking: sent straight to Available.' : 'Imported as Unassigned.')
+    return ok(
+      { lessonId: lesson.id, updated: false },
+      late ? 'Late booking: sent straight to Available.' : 'Imported as Unassigned.',
+    )
   }
 }
 
@@ -156,11 +193,33 @@ function importInternal(db: DB, t: number, input: BookingInput): Result<{ lesson
 function applyChange(db: DB, t: number, l: Lesson, input: BookingInput): Result {
   // E2: lesson already started or completed → record only.
   if (t >= l.start) {
-    log(l, t, 'FareHarbor', 'Change after start (not applied)', '', JSON.stringify({ date: input.date, start: input.startTime, groupSize: input.groupSize }))
-    sendEmail(db, owner(db), `Booking changed after lesson started: #${l.bookingNumber}`, `FareHarbor sent a change for a lesson that has already started or finished. The change was recorded but not applied.\n\n${lessonBlock(l)}`, t, { lessonId: l.id })
+    log(
+      l,
+      t,
+      'FareHarbor',
+      'Change after start (not applied)',
+      '',
+      JSON.stringify({ date: input.date, start: input.startTime, groupSize: input.groupSize }),
+    )
+    sendEmail(
+      db,
+      owner(db),
+      `Booking changed after lesson started: #${l.bookingNumber}`,
+      `FareHarbor sent a change for a lesson that has already started or finished. The change was recorded but not applied.\n\n${lessonBlock(l)}`,
+      t,
+      { lessonId: l.id },
+    )
     return ok(undefined, 'Lesson already started – change recorded only.')
   }
-  const before = { start: l.start, end: l.end, groupSize: l.groupSize, type: l.type, location: l.location, clients: clientStr(l.clients), notes: l.customerNotes }
+  const before = {
+    start: l.start,
+    end: l.end,
+    groupSize: l.groupSize,
+    type: l.type,
+    location: l.location,
+    clients: clientStr(l.clients),
+    notes: l.customerNotes,
+  }
   const held = instructorIds(l)
   const start = combine(input.date, input.startTime)
   const end = start + input.durationMin * MIN
@@ -197,7 +256,11 @@ function applyChange(db: DB, t: number, l: Lesson, input: BookingInput): Result 
     for (const p of l.positions.filter(isHeld)) {
       const u = userById(db, p.instructorId)!
       if (!checkFree(db, u, start, end, l.id).ok) {
-        l.releases.push({ instructorId: u.id, at: t, reason: 'Schedule conflict after booking change' })
+        l.releases.push({
+          instructorId: u.id,
+          at: t,
+          reason: 'Schedule conflict after booking change',
+        })
         p.instructorId = null
         p.state = 'available'
         p.deadline = null
@@ -213,24 +276,53 @@ function applyChange(db: DB, t: number, l: Lesson, input: BookingInput): Result 
     l.positions.push(newPosition(db, 'available'))
     reopened = true
   }
+  const releasedInstructors = new Set<string>()
   while (l.positions.length > need) {
-    const idx = [...l.positions].reverse().findIndex(isOpen)
-    const i = idx >= 0 ? l.positions.length - 1 - idx : l.positions.length - 1
+    const rank = (p: Position) => (isOpen(p) ? 0 : p.state === 'assigned' ? 1 : 2)
+    const i = l.positions
+      .map((p, i) => ({ p, i }))
+      .sort(
+        (a, b) =>
+          rank(a.p) - rank(b.p) ||
+          (b.p.acceptedAt ?? b.p.assignedAt ?? 0) - (a.p.acceptedAt ?? a.p.assignedAt ?? 0),
+      )[0].i
     const [p] = l.positions.splice(i, 1)
     if (p.instructorId) {
       const u = userById(db, p.instructorId)!
-      sendEmail(db, u, `Removed from lesson (group got smaller): ${lessonLine(l)}`, `The group size changed, so this lesson needs fewer instructors and you are no longer on it.\n\n${lessonBlock(l)}`, t, { lessonId: l.id })
+      releasedInstructors.add(u.id)
+      l.releases.push({ instructorId: u.id, at: t, reason: 'Group size reduced' })
+      sendEmail(
+        db,
+        u,
+        `Removed from lesson (group got smaller): ${lessonLine(l)}`,
+        `The group size changed, so this lesson needs fewer instructors and you are no longer on it.\n\n${lessonBlock(l)}`,
+        t,
+        { lessonId: l.id },
+      )
     }
   }
   if (reopened) notifyFreeInstructors(db, l, t)
 
   const body = `The booking was changed in FareHarbor:\n\n${diffs.map((d) => `• ${d}`).join('\n')}\n\n${lessonBlock(l)}`
   for (const id of held) {
+    if (releasedInstructors.has(id)) continue
     const u = userById(db, id)!
     const stillOn = holds(l, id)
-    sendEmail(db, u, `Lesson changed: ${lessonLine(l)}`, stillOn ? body : `${body}\n\nThe new time conflicts with your schedule, so you have been removed from this lesson.`, t, { lessonId: l.id })
+    sendEmail(
+      db,
+      u,
+      `Lesson changed: ${lessonLine(l)}`,
+      stillOn
+        ? body
+        : `${body}\n\nThe new time conflicts with your schedule, so you have been removed from this lesson.`,
+      t,
+      { lessonId: l.id },
+    )
   }
-  sendEmail(db, owner(db), `Booking changed: #${l.bookingNumber}`, body, t, { lessonId: l.id, link: { label: 'Open lesson', path: `/lesson/${l.id}` } })
+  sendEmail(db, owner(db), `Booking changed: #${l.bookingNumber}`, body, t, {
+    lessonId: l.id,
+    link: { label: 'Open lesson', path: `/lesson/${l.id}` },
+  })
   return ok(undefined, `Applied ${diffs.length} change${diffs.length > 1 ? 's' : ''}.`)
 }
 
@@ -243,7 +335,12 @@ export function changeBooking(input: BookingInput): Result {
     if (!l) {
       // E1: no matching lesson → import as new.
       const r = importInternal(db, t, input)
-      return r.ok ? ok(undefined, 'No lesson matched that booking number, so it was imported as a new booking.') : r
+      return r.ok
+        ? ok(
+            undefined,
+            'No lesson matched that booking number, so it was imported as a new booking.',
+          )
+        : r
     }
     if (l.cancelled) return fail('That booking is already cancelled.')
     return applyChange(db, t, l, input)
@@ -255,7 +352,10 @@ export function cancelBookingFromFareHarbor(bookingNumber: string): Result {
     const l = db.lessons.find((x) => x.bookingNumber === bookingNumber)
     if (!l) return fail('No lesson matches that booking number. The cancellation was recorded.')
     if (l.cancelled) return fail('Already cancelled.')
-    if (t >= l.start) return fail('The lesson has already started; the cancellation was recorded without changing it.')
+    if (t >= l.start)
+      return fail(
+        'The lesson has already started; the cancellation was recorded without changing it.',
+      )
     cancelInternal(db, l, t, 'Cancelled by client in FareHarbor', 'FareHarbor')
     return ok(undefined, 'Lesson cancelled and instructors notified.')
   })
@@ -273,31 +373,62 @@ function cancelInternal(db: DB, l: Lesson, t: number, reason: string, by: string
   }
   for (const id of held) {
     const u = userById(db, id)!
-    sendEmail(db, u, `Lesson cancelled: ${lessonLine(l)}`, `This lesson was cancelled (${reason}). It has been removed from your schedule.\n\n${lessonBlock(l)}`, t, { lessonId: l.id })
+    sendEmail(
+      db,
+      u,
+      `Lesson cancelled: ${lessonLine(l)}`,
+      `This lesson was cancelled (${reason}). It has been removed from your schedule.\n\n${lessonBlock(l)}`,
+      t,
+      { lessonId: l.id },
+    )
   }
-  sendEmail(db, owner(db), `Lesson cancelled: #${l.bookingNumber}`, `Reason: ${reason}\nCancelled by: ${by}\n\n${lessonBlock(l)}`, t, { lessonId: l.id })
+  sendEmail(
+    db,
+    owner(db),
+    `Lesson cancelled: #${l.bookingNumber}`,
+    `Reason: ${reason}\nCancelled by: ${by}\n\n${lessonBlock(l)}`,
+    t,
+    { lessonId: l.id },
+  )
 }
 
 /* ───────────────────────── UC-1 Assign Lesson ───────────────────────── */
 
 /** picks: positionId → instructorId */
-export function assignLesson(lessonId: string, picks: Record<string, string>, expectedVersion: number): Result {
+export function assignLesson(
+  lessonId: string,
+  picks: Record<string, string>,
+  expectedVersion: number,
+): Result {
   return commit((db, t) => {
     const l = findLesson(db, lessonId)
-    if (!l || l.cancelled) return fail('This lesson was cancelled in FareHarbor while you were assigning it. The assignment was discarded.', { code: 'cancelled' })
-    if (l.version !== expectedVersion) return fail('This lesson was changed in FareHarbor while you were assigning it. The assignment was discarded – review the updated details.', { code: 'changed' })
+    if (!l || l.cancelled)
+      return fail(
+        'This lesson was cancelled in FareHarbor while you were assigning it. The assignment was discarded.',
+        { code: 'cancelled' },
+      )
+    if (l.version !== expectedVersion)
+      return fail(
+        'This lesson was changed in FareHarbor while you were assigning it. The assignment was discarded – review the updated details.',
+        { code: 'changed' },
+      )
     const entries = Object.entries(picks).filter(([, uid]) => uid)
     if (!entries.length) return fail('Select an instructor for at least one position.')
     const ids = entries.map(([, uid]) => uid)
-    if (new Set(ids).size !== ids.length) return fail('The same instructor cannot fill two positions on one lesson.')
+    if (new Set(ids).size !== ids.length)
+      return fail('The same instructor cannot fill two positions on one lesson.')
     for (const [pid, uid] of entries) {
       const p = l.positions.find((x) => x.id === pid)
       if (!p || !isOpen(p)) return fail('That position is no longer open.', { code: 'changed' })
       const u = userById(db, uid)!
       const free = checkFree(db, u, l.start, l.end, l.id)
       if (!free.ok) {
-        const extra = free.conflict ? ` Overlapping lesson: ${fmtDate(free.conflict.start)}, ${fmtRange(free.conflict.start, free.conflict.end)} (#${free.conflict.bookingNumber}).` : ''
-        return fail(`${u.name} cannot be assigned. ${free.reason}${extra}`, { conflict: free.conflict })
+        const extra = free.conflict
+          ? ` Overlapping lesson: ${fmtDate(free.conflict.start)}, ${fmtRange(free.conflict.start, free.conflict.end)} (#${free.conflict.bookingNumber}).`
+          : ''
+        return fail(`${u.name} cannot be assigned. ${free.reason}${extra}`, {
+          conflict: free.conflict,
+        })
       }
     }
     const deadline = acceptanceDeadline(l.start, t)
@@ -306,14 +437,21 @@ export function assignLesson(lessonId: string, picks: Record<string, string>, ex
     for (const [pid, uid] of entries) {
       const p = l.positions.find((x) => x.id === pid)!
       const u = userById(db, uid)!
-      steps.push({ lessonId: l.id, positionId: p.id, before: { ...p }, after: { instructorId: uid, state: 'assigned' } })
+      steps.push({
+        lessonId: l.id,
+        positionId: p.id,
+        before: { ...p },
+        after: { instructorId: uid, state: 'assigned' },
+      })
       p.instructorId = uid
       p.state = 'assigned'
       p.deadline = deadline
       p.assignedAt = t
       p.acceptedAt = null
       log(l, t, owner(db).name, 'Instructor', 'None', `${u.name} (assigned)`)
-      const others = l.positions.filter((x) => x.instructorId && x.instructorId !== uid).map((x) => userById(db, x.instructorId)!.name)
+      const others = l.positions
+        .filter((x) => x.instructorId && x.instructorId !== uid)
+        .map((x) => userById(db, x.instructorId)!.name)
       const delivered = sendEmail(
         db,
         u,
@@ -348,24 +486,45 @@ export function openToAvailable(lessonId: string): Result<number> {
     l.version++
     log(l, t, owner(db).name, 'Status', 'Unassigned', 'Available')
     const n = notifyFreeInstructors(db, l, t)
-    return ok(n, n ? `Opened to Available. ${n} free instructor${n > 1 ? 's' : ''} emailed.` : 'Opened to Available, but no instructor is free at that time.')
+    return ok(
+      n,
+      n
+        ? `Opened to Available. ${n} free instructor${n > 1 ? 's' : ''} emailed.`
+        : 'Opened to Available, but no instructor is free at that time.',
+    )
   })
 }
 
 /* ───────────────────────── UC-2 Claim Available Lesson ───────────────────────── */
 
-export function claimLesson(lessonId: string, uid: string, seen: { start: number; end: number }): Result {
+export function claimLesson(
+  lessonId: string,
+  uid: string,
+  seen: { start: number; end: number },
+): Result {
   return commit((db, t) => {
     const l = findLesson(db, lessonId)
     if (!l || l.cancelled || l.start !== seen.start || l.end !== seen.end)
-      return fail('This lesson was changed or cancelled in FareHarbor and is no longer available as listed.', { code: 'changed' })
+      return fail(
+        'This lesson was changed or cancelled in FareHarbor and is no longer available as listed.',
+        { code: 'changed' },
+      )
     const p = l.positions.find((x) => x.state === 'available')
     if (!p) return fail('Another instructor already claimed this lesson.', { code: 'claimed' })
     if (holds(l, uid)) return fail('You are already on this lesson.')
     const u = userById(db, uid)!
     const free = checkFree(db, u, l.start, l.end, l.id)
-    if (!free.ok) return fail(`You cannot claim this lesson. ${free.reason.replace(u.name + "'s", 'your').replace(u.name, 'You')}`, { code: 'notfree' })
-    const step: UndoStep = { lessonId: l.id, positionId: p.id, before: { ...p }, after: { instructorId: uid, state: 'accepted' } }
+    if (!free.ok)
+      return fail(
+        `You cannot claim this lesson. ${free.reason.replace(u.name + "'s", 'your').replace(u.name, 'You')}`,
+        { code: 'notfree' },
+      )
+    const step: UndoStep = {
+      lessonId: l.id,
+      positionId: p.id,
+      before: { ...p },
+      after: { instructorId: uid, state: 'accepted' },
+    }
     p.instructorId = uid
     p.state = 'accepted'
     p.assignedAt = t
@@ -374,24 +533,56 @@ export function claimLesson(lessonId: string, uid: string, seen: { start: number
     l.version++
     log(l, t, u.name, 'Instructor', 'Open', `${u.name} (claimed)`)
     if (!l.positions.some((x) => x.state === 'available')) l.noFreeInstructors = false
-    sendEmail(db, u, `You claimed: ${lessonLine(l)}`, `This lesson is now on your schedule as Accepted.\n\n${lessonBlock(l)}`, t, { lessonId: l.id })
+    sendEmail(
+      db,
+      u,
+      `You claimed: ${lessonLine(l)}`,
+      `This lesson is now on your schedule as Accepted.\n\n${lessonBlock(l)}`,
+      t,
+      { lessonId: l.id },
+    )
     const left = l.positions.filter(isOpen).length
-    return withUndo(ok(undefined, left ? `Claimed. ${left} instructor position${left > 1 ? 's' : ''} still open.` : 'Claimed – the lesson is on your schedule.'), { kind: 'claim', by: uid, steps: [step] })
+    return withUndo(
+      ok(
+        undefined,
+        left
+          ? `Claimed. ${left} instructor position${left > 1 ? 's' : ''} still open.`
+          : 'Claimed – the lesson is on your schedule.',
+      ),
+      { kind: 'claim', by: uid, steps: [step] },
+    )
   })
 }
 
 /* ───────────────────────── UC-7 Accept Assigned Lesson ───────────────────────── */
 
-function acceptOne(db: DB, l: Lesson | undefined, uid: string, t: number, steps: UndoStep[]): Result {
+function acceptOne(
+  db: DB,
+  l: Lesson | undefined,
+  uid: string,
+  t: number,
+  steps: UndoStep[],
+): Result {
   if (!l) return fail('Lesson not found.')
   const p = l.positions.find((x) => x.instructorId === uid && x.state === 'assigned')
   if (!p) {
     if (l.releases.some((r) => r.instructorId === uid && r.reason === 'Not accepted in time'))
-      return fail('The acceptance deadline passed and this lesson was released. It is no longer assigned to you.', { code: 'released' })
-    return fail('The owner cancelled or reassigned this lesson. It is no longer assigned to you.', { code: 'removed' })
+      return fail(
+        'The acceptance deadline passed and this lesson was released. It is no longer assigned to you.',
+        { code: 'released' },
+      )
+    return fail('The owner cancelled or reassigned this lesson. It is no longer assigned to you.', {
+      code: 'removed',
+    })
   }
-  if (p.deadline != null && p.deadline <= t) return fail('The acceptance deadline has passed.', { code: 'released' })
-  steps.push({ lessonId: l.id, positionId: p.id, before: { ...p }, after: { instructorId: uid, state: 'accepted' } })
+  if (p.deadline != null && p.deadline <= t)
+    return fail('The acceptance deadline has passed.', { code: 'released' })
+  steps.push({
+    lessonId: l.id,
+    positionId: p.id,
+    before: { ...p },
+    after: { instructorId: uid, state: 'accepted' },
+  })
   p.state = 'accepted'
   p.acceptedAt = t
   p.deadline = null
@@ -404,17 +595,30 @@ export function acceptLesson(lessonId: string, uid: string): Result {
   return commit((db, t) => {
     const steps: UndoStep[] = []
     const r = acceptOne(db, findLesson(db, lessonId), uid, t, steps)
-    return r.ok ? withUndo(ok(undefined, 'Accepted – the lesson is on your schedule.'), { kind: 'accept', by: uid, steps }) : r
+    return r.ok
+      ? withUndo(ok(undefined, 'Accepted – the lesson is on your schedule.'), {
+          kind: 'accept',
+          by: uid,
+          steps,
+        })
+      : r
   })
 }
 
 export function acceptAll(uid: string): Result<number> {
   return commit((db, t) => {
-    const mine = db.lessons.filter((l) => !l.cancelled && l.positions.some((p) => p.instructorId === uid && p.state === 'assigned'))
+    const mine = db.lessons.filter(
+      (l) =>
+        !l.cancelled && l.positions.some((p) => p.instructorId === uid && p.state === 'assigned'),
+    )
     let n = 0
     const steps: UndoStep[] = []
     for (const l of mine) if (acceptOne(db, l, uid, t, steps).ok) n++
-    return withUndo(ok(n, `Accepted ${n} lesson${n === 1 ? '' : 's'}.`), { kind: 'accept', by: uid, steps })
+    return withUndo(ok(n, `Accepted ${n} lesson${n === 1 ? '' : 's'}.`), {
+      kind: 'accept',
+      by: uid,
+      steps,
+    })
   })
 }
 
@@ -428,9 +632,16 @@ export function recordCallOut(instructorId: string, dates: string[]): Result<str
     const today = dayKey(t)
     if (dates.some((d) => d < today)) return fail('Call-out dates cannot be in the past.')
     const affected = db.lessons
-      .filter((l) => !l.cancelled && l.start > t && holds(l, instructorId) && dates.includes(dayKey(l.start)))
+      .filter(
+        (l) =>
+          !l.cancelled && l.start > t && holds(l, instructorId) && dates.includes(dayKey(l.start)),
+      )
       .sort((a, b) => a.start - b.start)
-    if (!affected.length) return fail(`${u.name} has no upcoming lessons to cover on ${dates.length > 1 ? 'those dates' : 'that date'}.`, { code: 'none' })
+    if (!affected.length)
+      return fail(
+        `${u.name} has no upcoming lessons to cover on ${dates.length > 1 ? 'those dates' : 'that date'}.`,
+        { code: 'none' },
+      )
     const co = {
       id: nextId(db, 'c'),
       instructorId,
@@ -441,12 +652,22 @@ export function recordCallOut(instructorId: string, dates: string[]): Result<str
       resolvedAt: null,
     }
     db.callOuts.push(co)
-    return ok(co.id, `Call-out recorded. ${affected.length} lesson${affected.length > 1 ? 's' : ''} need coverage.`)
+    return ok(
+      co.id,
+      `Call-out recorded. ${affected.length} lesson${affected.length > 1 ? 's' : ''} need coverage.`,
+    )
   })
 }
 
 /** Move a position held by `fromUid` to `toUid` (Assigned) or to the Available list when toUid is null. */
-function replaceInstructor(db: DB, l: Lesson, fromUid: string, toUid: string | null, reason: 'Call-out' | 'Removed by owner', t: number): Result {
+function replaceInstructor(
+  db: DB,
+  l: Lesson,
+  fromUid: string,
+  toUid: string | null,
+  reason: 'Call-out' | 'Removed by owner',
+  t: number,
+): Result {
   const p = l.positions.find((x) => x.instructorId === fromUid && isHeld(x))
   if (!p) return fail('That instructor is no longer on this lesson.')
   const from = userById(db, fromUid)!
@@ -454,8 +675,12 @@ function replaceInstructor(db: DB, l: Lesson, fromUid: string, toUid: string | n
     const to = userById(db, toUid)!
     const free = checkFree(db, to, l.start, l.end, l.id)
     if (!free.ok) {
-      const extra = free.conflict ? ` Overlapping lesson: ${fmtDate(free.conflict.start)}, ${fmtRange(free.conflict.start, free.conflict.end)}.` : ''
-      return fail(`${to.name} cannot be assigned. ${free.reason}${extra}`, { conflict: free.conflict })
+      const extra = free.conflict
+        ? ` Overlapping lesson: ${fmtDate(free.conflict.start)}, ${fmtRange(free.conflict.start, free.conflict.end)}.`
+        : ''
+      return fail(`${to.name} cannot be assigned. ${free.reason}${extra}`, {
+        conflict: free.conflict,
+      })
     }
   }
   l.releases.push({ instructorId: fromUid, at: t, reason })
@@ -467,8 +692,22 @@ function replaceInstructor(db: DB, l: Lesson, fromUid: string, toUid: string | n
     p.deadline = acceptanceDeadline(l.start, t)
     p.assignedAt = t
     p.acceptedAt = null
-    log(l, t, owner(db).name, 'Instructor', from.name, `${to.name} (assigned – ${reason.toLowerCase()})`)
-    p.notificationFailed = !sendEmail(db, to, `New lesson assigned (covering ${from.name}): ${lessonLine(l)}`, `You have been assigned this lesson to cover for ${from.name}. ${deadlineLine(p.deadline)}\n\n${lessonBlock(l)}`, t, { lessonId: l.id, link: { label: 'Review and accept', path: '/awaiting' } })
+    log(
+      l,
+      t,
+      owner(db).name,
+      'Instructor',
+      from.name,
+      `${to.name} (assigned – ${reason.toLowerCase()})`,
+    )
+    p.notificationFailed = !sendEmail(
+      db,
+      to,
+      `New lesson assigned (covering ${from.name}): ${lessonLine(l)}`,
+      `You have been assigned this lesson to cover for ${from.name}. ${deadlineLine(p.deadline)}\n\n${lessonBlock(l)}`,
+      t,
+      { lessonId: l.id, link: { label: 'Review and accept', path: '/awaiting' } },
+    )
   } else {
     p.instructorId = null
     p.state = 'available'
@@ -477,20 +716,36 @@ function replaceInstructor(db: DB, l: Lesson, fromUid: string, toUid: string | n
     log(l, t, owner(db).name, 'Instructor', from.name, 'Open to Available')
     notifyFreeInstructors(db, l, t)
   }
-  sendEmail(db, from, `Removed from lesson: ${lessonLine(l)}`, `${reason === 'Call-out' ? 'Because you called out, this' : 'This'} lesson has been removed from your schedule.\n\n${lessonBlock(l)}`, t, { lessonId: l.id })
+  sendEmail(
+    db,
+    from,
+    `Removed from lesson: ${lessonLine(l)}`,
+    `${reason === 'Call-out' ? 'Because you called out, this' : 'This'} lesson has been removed from your schedule.\n\n${lessonBlock(l)}`,
+    t,
+    { lessonId: l.id },
+  )
   return ok()
 }
 
-export function coverCallOutLesson(callOutId: string, lessonId: string, toUid: string | null): Result {
+export function coverCallOutLesson(
+  callOutId: string,
+  lessonId: string,
+  toUid: string | null,
+): Result {
   return commit((db, t) => {
     const co = db.callOuts.find((c) => c.id === callOutId)
     const l = findLesson(db, lessonId)
     if (!co || !l) return fail('Not found.')
     const r = replaceInstructor(db, l, co.instructorId, toUid, 'Call-out', t)
     if (!r.ok) return r
-    const remaining = co.lessonIds.filter((id) => holds(findLesson(db, id)!, co.instructorId)).length
+    const remaining = co.lessonIds.filter((id) =>
+      holds(findLesson(db, id)!, co.instructorId),
+    ).length
     if (remaining === 0) co.resolvedAt = t
-    return ok(undefined, toUid ? `Assigned to ${userById(db, toUid)!.name}.` : 'Opened to Available.')
+    return ok(
+      undefined,
+      toUid ? `Assigned to ${userById(db, toUid)!.name}.` : 'Opened to Available.',
+    )
   })
 }
 
@@ -509,20 +764,30 @@ export function validateAvailability(av: WeeklyAvailability, prefs: Preferences)
   const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
   av.forEach((ranges, d) => {
     ranges.forEach((r, i) => {
-      if (!r.start || !r.end) errs.push(`${days[d]} row ${i + 1}: enter both a start and an end time.`)
-      else if (hmToMin(r.end) <= hmToMin(r.start)) errs.push(`${days[d]} ${r.start}–${r.end}: the end time must be after the start time.`)
+      if (!r.start || !r.end)
+        errs.push(`${days[d]} row ${i + 1}: enter both a start and an end time.`)
+      else if (hmToMin(r.end) <= hmToMin(r.start))
+        errs.push(`${days[d]} ${r.start}–${r.end}: the end time must be after the start time.`)
     })
-    const sorted = ranges.filter((r) => r.start && r.end).sort((a, b) => hmToMin(a.start) - hmToMin(b.start))
+    const sorted = ranges
+      .filter((r) => r.start && r.end)
+      .sort((a, b) => hmToMin(a.start) - hmToMin(b.start))
     for (let i = 1; i < sorted.length; i++)
       if (hmToMin(sorted[i].start) < hmToMin(sorted[i - 1].end))
-        errs.push(`${days[d]}: ${sorted[i - 1].start}–${sorted[i - 1].end} and ${sorted[i].start}–${sorted[i].end} overlap.`)
+        errs.push(
+          `${days[d]}: ${sorted[i - 1].start}–${sorted[i - 1].end} and ${sorted[i].start}–${sorted[i].end} overlap.`,
+        )
   })
   if (!Number.isInteger(prefs.maxLessonsPerDay) || prefs.maxLessonsPerDay < 1)
     errs.push('Most lessons per day must be a whole number of at least 1.')
   return errs
 }
 
-export function saveAvailability(uid: string, av: WeeklyAvailability, prefs: Preferences): Result<string[]> {
+export function saveAvailability(
+  uid: string,
+  av: WeeklyAvailability,
+  prefs: Preferences,
+): Result<string[]> {
   const errs = validateAvailability(av, prefs)
   if (errs.length) return fail('Some entries are invalid.', { details: errs })
   return commit((db, t) => {
@@ -541,12 +806,19 @@ export function saveAvailability(uid: string, av: WeeklyAvailability, prefs: Pre
 
 /* ───────────────────────── UC-12 Log Lesson Notes ───────────────────────── */
 
-export function saveNote(lessonId: string, uid: string, text: string, actual: string, noteId?: string): Result {
+export function saveNote(
+  lessonId: string,
+  uid: string,
+  text: string,
+  actual: string,
+  noteId?: string,
+): Result {
   const trimmed = text.trim()
   const hasNum = actual.trim() !== ''
   if (!trimmed && !hasNum) return fail('Enter notes or a number of students.')
   const n = hasNum ? Number(actual) : null
-  if (hasNum && (!Number.isInteger(n) || n! < 0)) return fail('The number of students must be a whole number of 0 or more.')
+  if (hasNum && (!Number.isInteger(n) || n! < 0))
+    return fail('The number of students must be a whole number of 0 or more.')
   return commit((db, t) => {
     const l = findLesson(db, lessonId)!
     const existing = noteId ? l.notes.find((x) => x.id === noteId && x.authorId === uid) : undefined
@@ -555,7 +827,14 @@ export function saveNote(lessonId: string, uid: string, text: string, actual: st
       existing.actualStudents = n
       existing.editedAt = t
     } else {
-      l.notes.push({ id: nextId(db, 'n'), authorId: uid, text: trimmed, actualStudents: n, at: t, editedAt: null })
+      l.notes.push({
+        id: nextId(db, 'n'),
+        authorId: uid,
+        text: trimmed,
+        actualStudents: n,
+        at: t,
+        editedAt: null,
+      })
     }
     if (n != null) l.actualStudents = n
     l.version++
@@ -567,11 +846,17 @@ export function saveNote(lessonId: string, uid: string, text: string, actual: st
 
 export function editLessonRecord(
   lessonId: string,
-  changes: { instructorIds: string[]; actualStudents: string; status: 'Completed' | 'Cancelled'; ownerNote: string },
+  changes: {
+    instructorIds: string[]
+    actualStudents: string
+    status: 'Completed' | 'Cancelled'
+    ownerNote: string
+  },
 ): Result {
   const errs: string[] = []
   const n = changes.actualStudents.trim() === '' ? null : Number(changes.actualStudents)
-  if (n != null && (!Number.isInteger(n) || n < 0)) errs.push('Actual number of students must be a whole number of 0 or more.')
+  if (n != null && (!Number.isInteger(n) || n < 0))
+    errs.push('Actual number of students must be a whole number of 0 or more.')
   return commit((db, t) => {
     const l = findLesson(db, lessonId)
     if (!l) return fail('Lesson not found.')
@@ -585,7 +870,11 @@ export function editLessonRecord(
     const oldIds = instructorIds(l)
     if (oldIds.join() !== changes.instructorIds.join()) {
       log(l, t, by, 'Instructor of record', names(db, oldIds), names(db, changes.instructorIds))
-      l.positions = changes.instructorIds.map((id) => ({ ...newPosition(db, 'accepted'), instructorId: id, acceptedAt: t }))
+      l.positions = changes.instructorIds.map((id) => ({
+        ...newPosition(db, 'accepted'),
+        instructorId: id,
+        acceptedAt: t,
+      }))
       if (!l.positions.length) l.positions = [newPosition(db, 'unassigned')]
     }
     if (n !== l.actualStudents) {
@@ -601,7 +890,14 @@ export function editLessonRecord(
       l.cancelled = null
     }
     if (changes.ownerNote.trim()) {
-      l.notes.push({ id: nextId(db, 'n'), authorId: owner(db).id, text: changes.ownerNote.trim(), actualStudents: null, at: t, editedAt: null })
+      l.notes.push({
+        id: nextId(db, 'n'),
+        authorId: owner(db).id,
+        text: changes.ownerNote.trim(),
+        actualStudents: null,
+        at: t,
+        editedAt: null,
+      })
       log(l, t, by, 'Note added', '', changes.ownerNote.trim())
     }
     l.version++
@@ -611,7 +907,12 @@ export function editLessonRecord(
 
 /* ───────────────────────── UC-16 Cancel or Reschedule Lesson ───────────────────────── */
 
-export function rescheduleLesson(lessonId: string, date: string, time: string, keepInstructors: boolean): Result {
+export function rescheduleLesson(
+  lessonId: string,
+  date: string,
+  time: string,
+  keepInstructors: boolean,
+): Result {
   return commit((db, t) => {
     const l = findLesson(db, lessonId)
     if (!l || l.cancelled) return fail('Lesson not found or cancelled.')
@@ -625,10 +926,20 @@ export function rescheduleLesson(lessonId: string, date: string, time: string, k
       for (const id of held) {
         const u = userById(db, id)!
         const free = checkFree(db, u, start, end, l.id)
-        if (!free.ok) return fail(`${u.name} cannot keep this lesson at the new time. ${free.reason}`, { conflict: free.conflict })
+        if (!free.ok)
+          return fail(`${u.name} cannot keep this lesson at the new time. ${free.reason}`, {
+            conflict: free.conflict,
+          })
       }
     }
-    log(l, t, owner(db).name, 'Date and time', `${fmtDate(l.start)} ${fmtRange(l.start, l.end)}`, `${fmtDate(start)} ${fmtRange(start, end)}`)
+    log(
+      l,
+      t,
+      owner(db).name,
+      'Date and time',
+      `${fmtDate(l.start)} ${fmtRange(l.start, l.end)}`,
+      `${fmtDate(start)} ${fmtRange(start, end)}`,
+    )
     l.start = start
     l.end = end
     l.version++
@@ -641,7 +952,14 @@ export function rescheduleLesson(lessonId: string, date: string, time: string, k
           p.state = 'assigned'
           p.deadline = deadline
           p.acceptedAt = null
-          sendEmail(db, userById(db, p.instructorId)!, `Lesson rescheduled: ${lessonLine(l)}`, `This lesson moved to a new date and time. You are still assigned. ${deadlineLine(deadline)}\n\n${lessonBlock(l)}`, t, { lessonId: l.id, link: { label: 'Review and accept', path: '/awaiting' } })
+          sendEmail(
+            db,
+            userById(db, p.instructorId)!,
+            `Lesson rescheduled: ${lessonLine(l)}`,
+            `This lesson moved to a new date and time. You are still assigned. ${deadlineLine(deadline)}\n\n${lessonBlock(l)}`,
+            t,
+            { lessonId: l.id, link: { label: 'Review and accept', path: '/awaiting' } },
+          )
         } else p.state = late ? 'available' : 'unassigned'
       }
     } else {
@@ -652,7 +970,14 @@ export function rescheduleLesson(lessonId: string, date: string, time: string, k
         p.acceptedAt = null
       }
       for (const id of held)
-        sendEmail(db, userById(db, id)!, `Lesson rescheduled – removed from your schedule: ${lessonLine(l)}`, `This lesson moved to ${fmtDateTime(start)}. You have been removed from it; the owner will reassign it.\n\n${lessonBlock(l)}`, t, { lessonId: l.id })
+        sendEmail(
+          db,
+          userById(db, id)!,
+          `Lesson rescheduled – removed from your schedule: ${lessonLine(l)}`,
+          `This lesson moved to ${fmtDateTime(start)}. You have been removed from it; the owner will reassign it.\n\n${lessonBlock(l)}`,
+          t,
+          { lessonId: l.id },
+        )
       if (late) notifyFreeInstructors(db, l, t)
     }
     l.fareHarborNotUpdated = db.demo.fareHarborApiDown
@@ -673,15 +998,35 @@ export function cancelLesson(lessonId: string, reason: string): Result {
     if (!reason.trim()) return fail('Enter a reason.')
     cancelInternal(db, l, t, reason.trim(), owner(db).name)
     l.fareHarborNotUpdated = db.demo.fareHarborApiDown
-    return ok(undefined, db.demo.fareHarborApiDown ? 'Cancelled, but FareHarbor could not be updated. Cancel the booking in FareHarbor yourself.' : 'Cancelled. Instructors notified and FareHarbor updated.')
+    return ok(
+      undefined,
+      db.demo.fareHarborApiDown
+        ? 'Cancelled, but FareHarbor could not be updated. Cancel the booking in FareHarbor yourself.'
+        : 'Cancelled. Instructors notified and FareHarbor updated.',
+    )
   })
 }
 
 export function markReviewed(lessonId: string): Result {
   return commit((db, t) => {
     const l = findLesson(db, lessonId)!
-    if (!l.location || !l.clients.length || l.clients.some(c=>!c.firstName||!c.lastName) || l.groupSize<1) return fail('Correct the missing booking details in Demo → FareHarbor → Change booking before reviewing.')
-    log(l, t, owner(db).name, 'Review', `Missing: ${l.missingFields.join(', ')}`, 'Reviewed by owner')
+    if (
+      !l.location ||
+      !l.clients.length ||
+      l.clients.some((c) => !c.firstName || !c.lastName) ||
+      l.groupSize < 1
+    )
+      return fail(
+        'Correct the missing booking details in Demo → FareHarbor → Change booking before reviewing.',
+      )
+    log(
+      l,
+      t,
+      owner(db).name,
+      'Review',
+      `Missing: ${l.missingFields.join(', ')}`,
+      'Reviewed by owner',
+    )
     l.missingFields = []
     l.version++
     return ok(undefined, 'Marked as reviewed. The lesson can now be staffed.')
@@ -693,11 +1038,24 @@ export function markReviewed(lessonId: string): Result {
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const phoneOk = (p: string) => p.replace(/\D/g, '').length === 10
 
-function validateAccount(db: DB, name: string, email: string, phone: string, selfId?: string): string[] {
+function validateAccount(
+  db: DB,
+  name: string,
+  email: string,
+  phone: string,
+  selfId?: string,
+): string[] {
   const e: string[] = []
   if (!name.trim()) e.push('Name cannot be blank.')
   if (!EMAIL_RE.test(email.trim())) e.push('Email is not correctly formatted.')
-  else if (db.users.some((u) => u.id !== selfId && u.email.toLowerCase() === email.trim().toLowerCase() && (selfId || u.active)))
+  else if (
+    db.users.some(
+      (u) =>
+        u.id !== selfId &&
+        u.email.toLowerCase() === email.trim().toLowerCase() &&
+        (selfId || u.active),
+    )
+  )
     e.push('That email is already in use by another account.')
   if (!phoneOk(phone)) e.push('Phone number must have 10 digits.')
   return e
@@ -705,19 +1063,38 @@ function validateAccount(db: DB, name: string, email: string, phone: string, sel
 
 function issueToken(db: DB, userId: string, kind: 'invite' | 'reset', t: number) {
   const token = `${kind}-${crypto.randomUUID()}-${crypto.randomUUID()}`
-  db.tokens.push({ token, userId, kind, expiresAt: t + (kind === 'invite' ? 3 * DAY : 2 * HOUR), used: false })
+  db.tokens.push({
+    token,
+    userId,
+    kind,
+    expiresAt: t + (kind === 'invite' ? 3 * DAY : 2 * HOUR),
+    used: false,
+  })
   return token
 }
 
 function sendInvite(db: DB, u: User, t: number): boolean {
   const token = issueToken(db, u.id, 'invite', t)
-  return sendEmail(db, u, 'You are invited to the Central Coast Surf School schedule', `Hi ${u.name.split(' ')[0]},\n\nJustin added you as an instructor. Set your password with the link below (valid 3 days), then enter your weekly availability.`, t, { link: { label: 'Set your password', path: `/set-password/${token}` } })
+  return sendEmail(
+    db,
+    u,
+    'You are invited to the Central Coast Surf School schedule',
+    `Hi ${u.name.split(' ')[0]},\n\nJustin added you as an instructor. Set your password with the link below (valid 3 days), then enter your weekly availability.`,
+    t,
+    { link: { label: 'Set your password', path: `/set-password/${token}` } },
+  )
 }
 
 export function createInstructor(name: string, email: string, phone: string): Result<string> {
   return commit((db, t) => {
-    const inactive = db.users.find((u) => u.email.toLowerCase() === email.trim().toLowerCase() && !u.active)
-    if (inactive) return fail(`${email} belongs to an inactive instructor account (${inactive.name}).`, { code: 'inactive', userId: inactive.id })
+    const inactive = db.users.find(
+      (u) => u.email.toLowerCase() === email.trim().toLowerCase() && !u.active,
+    )
+    if (inactive)
+      return fail(`${email} belongs to an inactive instructor account (${inactive.name}).`, {
+        code: 'inactive',
+        userId: inactive.id,
+      })
     const errs = validateAccount(db, name, email, phone)
     if (errs.length) return fail(errs[0], { details: errs })
     const u: User = {
@@ -729,7 +1106,11 @@ export function createInstructor(name: string, email: string, phone: string): Re
       password: null,
       active: true,
       availability: [[], [], [], [], [], [], []],
-      preferences: { ageGroups: ['Kids (6-12)', 'Teens (13-17)', 'Adults (18+)'], skillLevels: ['Beginner', 'Intermediate', 'Advanced'], maxLessonsPerDay: 3 },
+      preferences: {
+        ageGroups: ['Kids (6-12)', 'Teens (13-17)', 'Adults (18+)'],
+        skillLevels: ['Beginner', 'Intermediate', 'Advanced'],
+        maxLessonsPerDay: 3,
+      },
       hasSetAvailability: false,
       failedLogins: 0,
       lockedUntil: null,
@@ -738,7 +1119,12 @@ export function createInstructor(name: string, email: string, phone: string): Re
     }
     db.users.push(u)
     const sent = sendInvite(db, u, t)
-    return sent ? ok(u.id, `Account created and invitation emailed to ${u.email}.`) : ok(u.id, 'Account created, but the invitation email could not be delivered. Use Resend invitation.')
+    return sent
+      ? ok(u.id, `Account created and invitation emailed to ${u.email}.`)
+      : ok(
+          u.id,
+          'Account created, but the invitation email could not be delivered. Use Resend invitation.',
+        )
   })
 }
 
@@ -755,18 +1141,26 @@ export function resendInvite(uid: string): Result {
   return commit((db, t) => {
     const u = userById(db, uid)!
     db.tokens.forEach((k) => k.userId === uid && k.kind === 'invite' && (k.used = true))
-    return sendInvite(db, u, t) ? ok(undefined, 'Invitation resent.') : fail('The invitation email could not be delivered.')
+    return sendInvite(db, u, t)
+      ? ok(undefined, 'Invitation resent.')
+      : fail('The invitation email could not be delivered.')
   })
 }
 
-export function updateInstructor(uid: string, f: { name: string; email: string; phone: string; active: boolean }): Result {
+export function updateInstructor(
+  uid: string,
+  f: { name: string; email: string; phone: string; active: boolean },
+): Result {
   return commit((db, t) => {
     const errs = validateAccount(db, f.name, f.email, f.phone, uid)
     if (errs.length) return fail(errs[0], { details: errs })
     const u = userById(db, uid)!
     if (!f.active && u.active) {
       const stillHeld = db.lessons.filter((l) => !l.cancelled && l.start > t && holds(l, uid))
-      if (stillHeld.length) return fail(`Reassign or open ${stillHeld.length} upcoming lesson${stillHeld.length > 1 ? 's' : ''} before making ${u.name} inactive.`)
+      if (stillHeld.length)
+        return fail(
+          `Reassign or open ${stillHeld.length} upcoming lesson${stillHeld.length > 1 ? 's' : ''} before making ${u.name} inactive.`,
+        )
     }
     u.name = f.name.trim()
     u.email = f.email.trim()
@@ -782,7 +1176,14 @@ export function sendPasswordReset(email: string): Result {
     // Same message either way so the form does not reveal which emails have accounts.
     if (u && u.active) {
       const token = issueToken(db, u.id, 'reset', t)
-      sendEmail(db, u, 'Reset your password', 'Use the link below to set a new password. It expires in 2 hours.', t, { link: { label: 'Set a new password', path: `/set-password/${token}` } })
+      sendEmail(
+        db,
+        u,
+        'Reset your password',
+        'Use the link below to set a new password. It expires in 2 hours.',
+        t,
+        { link: { label: 'Set a new password', path: `/set-password/${token}` } },
+      )
     }
     return ok(undefined, 'If that email has an active account, a reset link is on its way.')
   })
@@ -790,7 +1191,11 @@ export function sendPasswordReset(email: string): Result {
 
 /* ───────────────────────── UC-18 Log In ───────────────────────── */
 
-export const PASSWORD_RULES = ['At least 8 characters', 'At least one letter', 'At least one number']
+export const PASSWORD_RULES = [
+  'At least 8 characters',
+  'At least one letter',
+  'At least one number',
+]
 export function passwordProblems(pw: string): string[] {
   const p: string[] = []
   if (pw.length < 8) p.push(PASSWORD_RULES[0])
@@ -806,15 +1211,22 @@ export function login(email: string, password: string): Result<string> {
   return commit((db, t) => {
     const u = db.users.find((x) => x.email.toLowerCase() === email.trim().toLowerCase())
     if (!u) return fail('The email or password is incorrect.')
-    if (u.lockedUntil && u.lockedUntil > t) return fail(`Sign-in is temporarily locked after repeated failed attempts. Try again at ${fmtDateTime(u.lockedUntil)}.`, { code: 'locked' })
+    if (u.lockedUntil && u.lockedUntil > t)
+      return fail(
+        `Sign-in is temporarily locked after repeated failed attempts. Try again at ${fmtDateTime(u.lockedUntil)}.`,
+        { code: 'locked' },
+      )
     if (!u.active) return fail('This account is inactive. Contact the owner.', { code: 'inactive' })
-    if (u.password == null) return fail('This account has not been set up yet. Use the link in your invitation email.')
+    if (u.password == null)
+      return fail('This account has not been set up yet. Use the link in your invitation email.')
     if (u.password !== password) {
       u.failedLogins += 1
       if (u.failedLogins >= MAX_ATTEMPTS) {
         u.lockedUntil = t + LOCK_MS
         u.failedLogins = 0
-        return fail('Too many failed attempts. Sign-in is locked for 15 minutes.', { code: 'locked' })
+        return fail('Too many failed attempts. Sign-in is locked for 15 minutes.', {
+          code: 'locked',
+        })
       }
       return fail('The email or password is incorrect.')
     }
@@ -824,11 +1236,18 @@ export function login(email: string, password: string): Result<string> {
   })
 }
 
-export function setPasswordWithToken(token: string, pw: string): Result<{ userId: string; kind: 'invite' | 'reset' }> {
+export function setPasswordWithToken(
+  token: string,
+  pw: string,
+): Result<{ userId: string; kind: 'invite' | 'reset' }> {
   return commit((db, t) => {
     const k = db.tokens.find((x) => x.token === token)
-    if (!k || k.used) return fail('This link has already been used or is not valid.', { code: 'expired' })
-    if (k.expiresAt < t) return fail('This link has expired. Ask the owner to send a new invitation.', { code: 'expired' })
+    if (!k || k.used)
+      return fail('This link has already been used or is not valid.', { code: 'expired' })
+    if (k.expiresAt < t)
+      return fail('This link has expired. Ask the owner to send a new invitation.', {
+        code: 'expired',
+      })
     const probs = passwordProblems(pw)
     if (probs.length) return fail('The password does not meet the rules.', { details: probs })
     const u = userById(db, k.userId)!
@@ -878,7 +1297,8 @@ export const hhmm = toHM
 
 /* ───────────────────────── Undo (assign, accept, claim) ───────────────────────── */
 
-const withUndo = <T>(r: Result<T>, undo: Undo): Result<T> => (r.ok && undo.steps.length ? { ...r, undo } : r)
+const withUndo = <T>(r: Result<T>, undo: Undo): Result<T> =>
+  r.ok && undo.steps.length ? { ...r, undo } : r
 
 /**
  * Reverse a just-made assignment, acceptance or claim. Every position must still be exactly as the
@@ -890,7 +1310,13 @@ export function undoAction(undo: Undo): Result {
     for (const s of undo.steps) {
       const l = findLesson(db, s.lessonId)
       const p = l?.positions.find((x) => x.id === s.positionId)
-      if (!l || l.cancelled || !p || p.instructorId !== s.after.instructorId || p.state !== s.after.state)
+      if (
+        !l ||
+        l.cancelled ||
+        !p ||
+        p.instructorId !== s.after.instructorId ||
+        p.state !== s.after.state
+      )
         return fail('This can no longer be undone – the lesson has changed since.')
       if (undo.kind === 'accept' && s.before.deadline != null && s.before.deadline <= t)
         return fail('This can no longer be undone – the acceptance deadline has passed.')
@@ -903,12 +1329,30 @@ export function undoAction(undo: Undo): Result {
       Object.assign(p, s.before)
       l.version++
       const label = { assign: 'Assignment', accept: 'Acceptance', claim: 'Claim' }[undo.kind]
-      log(l, t, by, label, `${u?.name ?? ''} (${s.after.state})`, `Undone – back to ${s.before.state === 'unassigned' ? 'Unassigned' : s.before.state[0].toUpperCase() + s.before.state.slice(1)}`)
+      log(
+        l,
+        t,
+        by,
+        label,
+        `${u?.name ?? ''} (${s.after.state})`,
+        `Undone – back to ${s.before.state === 'unassigned' ? 'Unassigned' : s.before.state[0].toUpperCase() + s.before.state.slice(1)}`,
+      )
       if (undo.kind === 'assign' && u)
-        sendEmail(db, u, `Assignment withdrawn: ${lessonLine(l)}`, `Please ignore the earlier assignment email – this lesson is no longer assigned to you.\n\n${lessonBlock(l)}`, t, { lessonId: l.id })
+        sendEmail(
+          db,
+          u,
+          `Assignment withdrawn: ${lessonLine(l)}`,
+          `Please ignore the earlier assignment email – this lesson is no longer assigned to you.\n\n${lessonBlock(l)}`,
+          t,
+          { lessonId: l.id },
+        )
     }
     const n = undo.steps.length
-    const what = { assign: 'Assignment', accept: n > 1 ? `${n} acceptances` : 'Acceptance', claim: 'Claim' }[undo.kind]
+    const what = {
+      assign: 'Assignment',
+      accept: n > 1 ? `${n} acceptances` : 'Acceptance',
+      claim: 'Claim',
+    }[undo.kind]
     return ok(undefined, `${what} undone.`)
   })
 }

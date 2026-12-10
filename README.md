@@ -6,6 +6,8 @@ BUS 4498 grading demo by Aidan Jones and Alex Domioni. A shared scheduling app w
 - Grading instructions: [HANDOFF.md](HANDOFF.md)
 - Workflow: [agent/workflow-of-tasks.md](agent/workflow-of-tasks.md)
 - Runtime Skill: [agent/skills/recommend-instructors/SKILL.md](agent/skills/recommend-instructors/SKILL.md)
+- Messaging setup: [docs/GROUPME_SETUP.md](docs/GROUPME_SETUP.md)
+- Model results: [docs/MODEL_COMPARISON.md](docs/MODEL_COMPARISON.md)
 - Demo preparation: [docs/PRESENTATION.md](docs/PRESENTATION.md)
 
 ## What is real and what is simulated
@@ -18,7 +20,7 @@ BUS 4498 grading demo by Aidan Jones and Alex Domioni. A shared scheduling app w
 | Skill loading | The exact Skill Builder output is supplied on every recommendation invocation; SHA-256 recorded |
 | In-run context and saved preferences | Persisted on the server; retrieved on refinement and later sessions |
 | Assignment approval and instructor acceptance | Separate real application actions |
-| GroupMe | Real server adapter, enabled when the owner provisions a bot; every post requires review |
+| GroupMe | Connected server adapter; every post requires review |
 | FareHarbor intake and updates | Synthetic API events in Demo; no real FareHarbor connection and no booking-email ingestion |
 | Notifications | In-app records; these do not claim email delivery |
 | Calendar | Shared in-app calendar; Google Calendar is not connected |
@@ -63,7 +65,7 @@ The gateway performs its own `auth.getUser` validation, so platform legacy JWT v
 
 Private credentials live in encrypted Supabase Vault under `CCSS_ANTHROPIC_API_KEY`, optional `CCSS_GROUPME_BOT_ID`, and `CCSS_CRON_SECRET`. The server also supports equivalent Edge Function environment secrets. The public publishable Supabase key is safe for browser use; the service-role and AI keys never appear in the frontend. Local `API Keys/` and `.env*` files are ignored.
 
-The GroupMe bot posts to its configured group, not a private instructor inbox. Keep demo messages free of customer contacts. A provider timeout is recorded as unknown and cannot be resent automatically. Check the group before drafting a replacement. The AI is limited to 8 invocations/minute and 100/day across the demo.
+The GroupMe bot posts to its configured group, not a private instructor inbox. Keep demo messages free of customer contacts. A provider timeout is recorded as unknown and cannot be resent automatically. Check the group before drafting a replacement. The AI is limited to 8 invocations/minute and 100/day across the demo. GroupMe posting is limited to 3/minute and 10/day, enforced atomically before delivery.
 
 ## Deployment
 
@@ -73,7 +75,7 @@ GitHub Pages builds the React app on a push to `main`. GitHub repository variabl
 supabase functions deploy scheduling-api --project-ref teebvkswkdbjzihfivjr --use-api
 ```
 
-`supabase/config.toml` preserves gateway authentication mode. The deployed handler explicitly validates requests. For another project, provision the schema, create synthetic users through Supabase Auth, store private credentials in Vault/Secrets, and update the frontend's public configuration.
+`supabase/config.toml` preserves gateway authentication mode. The deployed handler explicitly validates requests. For another project, provision the schema, create synthetic users through Supabase Auth, store private credentials in Vault/Secrets, and update the frontend's public configuration. `supabase/scheduler.sql` documents the already-enabled minute checks; change its project URL for another environment.
 
 ## Demo limits
 

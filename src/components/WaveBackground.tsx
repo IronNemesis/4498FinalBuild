@@ -17,9 +17,39 @@ interface Ribbon {
 }
 
 const RIBBONS: Ribbon[] = [
-  { y: 0.62, amp: 0.13, freq: 1.15, speed: 0.16, lines: 26, spread: 0.055, hueA: '18,118,132', hueB: '92,203,217', alpha: 0.42 },
-  { y: 0.7, amp: 0.09, freq: 1.7, speed: -0.11, lines: 18, spread: 0.07, hueA: '44,142,154', hueB: '96,165,250', alpha: 0.26 },
-  { y: 0.36, amp: 0.06, freq: 0.9, speed: 0.07, lines: 12, spread: 0.09, hueA: '56,189,248', hueB: '44,142,154', alpha: 0.12 },
+  {
+    y: 0.62,
+    amp: 0.13,
+    freq: 1.15,
+    speed: 0.16,
+    lines: 26,
+    spread: 0.055,
+    hueA: '18,118,132',
+    hueB: '92,203,217',
+    alpha: 0.42,
+  },
+  {
+    y: 0.7,
+    amp: 0.09,
+    freq: 1.7,
+    speed: -0.11,
+    lines: 18,
+    spread: 0.07,
+    hueA: '44,142,154',
+    hueB: '96,165,250',
+    alpha: 0.26,
+  },
+  {
+    y: 0.36,
+    amp: 0.06,
+    freq: 0.9,
+    speed: 0.07,
+    lines: 12,
+    spread: 0.09,
+    hueA: '56,189,248',
+    hueB: '44,142,154',
+    alpha: 0.12,
+  },
 ]
 
 export default function WaveBackground() {

@@ -1,6 +1,19 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { CircleCheck, CircleX, Clock, Info, MapPin, OctagonAlert, TriangleAlert, Undo2, User, Users, Waves, X } from 'lucide-react'
+import {
+  CircleCheck,
+  CircleX,
+  Clock,
+  Info,
+  MapPin,
+  OctagonAlert,
+  TriangleAlert,
+  Undo2,
+  User,
+  Users,
+  Waves,
+  X,
+} from 'lucide-react'
 import { undoAction } from '../domain/ops'
 import type { Lesson, LessonStatus, Result } from '../domain/types'
 import { fmtDuration, fmtRange } from '../domain/time'
@@ -17,7 +30,13 @@ export function StatusBadge({ status }: { status: LessonStatus }) {
   )
 }
 
-export function Alert({ kind = 'info', children }: { kind?: 'info' | 'warn' | 'error' | 'ok'; children: ReactNode }) {
+export function Alert({
+  kind = 'info',
+  children,
+}: {
+  kind?: 'info' | 'warn' | 'error' | 'ok'
+  children: ReactNode
+}) {
   const Icon = { info: Info, warn: TriangleAlert, error: OctagonAlert, ok: CircleCheck }[kind]
   return (
     <div className={`alert ${kind}`} role={kind === 'error' ? 'alert' : undefined}>
@@ -44,7 +63,13 @@ export function ResultAlert({ result }: { result: Result<unknown> | null }) {
   )
 }
 
-export function Empty({ icon: Icon = Waves, children }: { icon?: LucideIcon; children: ReactNode }) {
+export function Empty({
+  icon: Icon = Waves,
+  children,
+}: {
+  icon?: LucideIcon
+  children: ReactNode
+}) {
   return (
     <div className="empty">
       <div className="ring">
@@ -58,7 +83,11 @@ export function Empty({ icon: Icon = Waves, children }: { icon?: LucideIcon; chi
 export function Countdown({ to }: { to: number }) {
   const { now } = useStore()
   const left = to - now
-  return <span className={`countdown ${left < 6 * 3_600_000 ? 'hot' : ''}`}>{left <= 0 ? 'passed' : fmtDuration(left)}</span>
+  return (
+    <span className={`countdown ${left < 6 * 3_600_000 ? 'hot' : ''}`}>
+      {left <= 0 ? 'passed' : fmtDuration(left)}
+    </span>
+  )
 }
 
 export function LessonRow({
@@ -82,13 +111,19 @@ export function LessonRow({
   const open = openCount(lesson)
   const mine = me ? holds(lesson, me) : false
   return (
-    <button type="button" className={`lesson-row ${selected ? 'selected' : ''} ${mine ? 'mine' : ''} ${urgent ? 'urgent' : ''} ${onClick ? '' : 'static'}`} onClick={onClick}>
+    <button
+      type="button"
+      className={`lesson-row ${selected ? 'selected' : ''} ${mine ? 'mine' : ''} ${urgent ? 'urgent' : ''} ${onClick ? '' : 'static'}`}
+      onClick={onClick}
+    >
       <DateTile at={lesson.start} />
       <div className="lesson-main">
         <div className="title">
           {lesson.type}
           {mine && <span className="badge b-mine">You</span>}
-          {lesson.positions.length > 1 && <span className="badge b-blue">{lesson.positions.length} instructors</span>}
+          {lesson.positions.length > 1 && (
+            <span className="badge b-blue">{lesson.positions.length} instructors</span>
+          )}
         </div>
         <div className="meta">
           <span className="num">
@@ -130,7 +165,15 @@ export function DateTile({ at }: { at: number }) {
   )
 }
 
-export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export function Modal({
+  title,
+  onClose,
+  children,
+}: {
+  title: string
+  onClose: () => void
+  children: ReactNode
+}) {
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', k)
@@ -227,11 +270,25 @@ export function useResultToast() {
   }
 }
 
-export function Tabs<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: { value: T; label: string }[] }) {
+export function Tabs<T extends string>({
+  value,
+  onChange,
+  options,
+}: {
+  value: T
+  onChange: (v: T) => void
+  options: { value: T; label: string }[]
+}) {
   return (
     <div className="tabs" role="tablist">
       {options.map((o) => (
-        <button key={o.value} role="tab" aria-selected={value === o.value} className={value === o.value ? 'on' : ''} onClick={() => onChange(o.value)}>
+        <button
+          key={o.value}
+          role="tab"
+          aria-selected={value === o.value}
+          className={value === o.value ? 'on' : ''}
+          onClick={() => onChange(o.value)}
+        >
           {o.label}
         </button>
       ))}
@@ -242,5 +299,8 @@ export function Tabs<T extends string>({ value, onChange, options }: { value: T;
 /** On narrow screens the detail panel sits under the list: scroll it into view after a selection. */
 export function revealDetail() {
   if (window.innerWidth >= 760) return
-  setTimeout(() => document.getElementById('detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)
+  setTimeout(
+    () => document.getElementById('detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+    60,
+  )
 }

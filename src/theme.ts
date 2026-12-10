@@ -14,7 +14,9 @@ function apply(t: Theme) {
   root.classList.add('theme-switching')
   root.dataset.theme = t
   requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-switching')))
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#0a101c' : '#f3f6fa')
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', t === 'dark' ? '#0a101c' : '#f3f6fa')
   listeners.forEach((l) => l())
 }
 

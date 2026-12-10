@@ -1,9 +1,24 @@
 // UC-4 Address Instructor Call-Out (Priority – Category B, approval/escalation workflow)
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowUpRight, CircleCheck, Hand, ListChecks, MousePointerClick, TriangleAlert, UserMinus, UserCog } from 'lucide-react'
+import {
+  ArrowUpRight,
+  CircleCheck,
+  Hand,
+  ListChecks,
+  MousePointerClick,
+  TriangleAlert,
+  UserMinus,
+  UserCog,
+} from 'lucide-react'
 import { useStore } from '../../domain/store'
-import { activeInstructors, holds, instructorIds, suggestInstructors, userById } from '../../domain/rules'
+import {
+  activeInstructors,
+  holds,
+  instructorIds,
+  suggestInstructors,
+  userById,
+} from '../../domain/rules'
 import { coverCallOutLesson, recordCallOut } from '../../domain/ops'
 import { addDays, dayKey, fmtDate, fmtDateTime, fmtRange, fromDayKey } from '../../domain/time'
 import { Alert, Empty, LessonRow, useResultToast, revealDetail } from '../../components/ui'
@@ -22,8 +37,10 @@ export default function CallOuts() {
   const record = async () => {
     setError(null)
     const dates: string[] = []
-    for (let d = fromDayKey(from); d <= fromDayKey(to) && dates.length < 31; d = addDays(d, 1)) dates.push(dayKey(d))
-    if (fromDayKey(to) < fromDayKey(from)) return setError('The end date must be on or after the start date.')
+    for (let d = fromDayKey(from); d <= fromDayKey(to) && dates.length < 31; d = addDays(d, 1))
+      dates.push(dayKey(d))
+    if (fromDayKey(to) < fromDayKey(from))
+      return setError('The end date must be on or after the start date.')
     const r = await recordCallOut(who, dates)
     if (!r.ok) return setError(r.error)
     toast(r)
@@ -53,7 +70,9 @@ export default function CallOuts() {
               <select value={who} onChange={(e) => setWho(e.target.value)}>
                 <option value="">Choose…</option>
                 {activeInstructors(db).map((u) => {
-                  const n = db.lessons.filter((l) => !l.cancelled && l.start > now && holds(l, u.id)).length
+                  const n = db.lessons.filter(
+                    (l) => !l.cancelled && l.start > now && holds(l, u.id),
+                  ).length
                   return (
                     <option key={u.id} value={u.id}>
                       {u.name} ({n} upcoming)
@@ -91,15 +110,26 @@ export default function CallOuts() {
                 {callOuts.map((c) => {
                   const p = progress(db.lessons, c)
                   return (
-                    <button key={c.id} className={`lesson-row ${c.id === activeId ? 'selected' : ''}`} style={{ gridTemplateColumns: '34px minmax(0, 1fr) auto' }} onClick={() => (setActiveId(c.id), revealDetail())}>
-                      <span className="avatar">{initials(userById(db, c.instructorId)?.name ?? '?')}</span>
+                    <button
+                      key={c.id}
+                      className={`lesson-row ${c.id === activeId ? 'selected' : ''}`}
+                      style={{ gridTemplateColumns: '34px minmax(0, 1fr) auto' }}
+                      onClick={() => (setActiveId(c.id), revealDetail())}
+                    >
+                      <span className="avatar">
+                        {initials(userById(db, c.instructorId)?.name ?? '?')}
+                      </span>
                       <div className="lesson-main">
                         <div className="title">{userById(db, c.instructorId)?.name}</div>
                         <div className="meta">
                           {c.dates.map((d) => fmtDate(fromDayKey(d))).join(', ')}
                         </div>
                       </div>
-                      {c.resolvedAt ? <span className="badge b-Accepted">Resolved</span> : <span className="badge b-Unassigned">{p.remaining} to cover</span>}
+                      {c.resolvedAt ? (
+                        <span className="badge b-Accepted">Resolved</span>
+                      ) : (
+                        <span className="badge b-Unassigned">{p.remaining} to cover</span>
+                      )}
                     </button>
                   )
                 })}
@@ -112,7 +142,9 @@ export default function CallOuts() {
             <CallOutPanel key={active.id} co={active} />
           ) : (
             <div className="card">
-              <Empty icon={MousePointerClick}>Record a call-out or pick one to cover its lessons.</Empty>
+              <Empty icon={MousePointerClick}>
+                Record a call-out or pick one to cover its lessons.
+              </Empty>
             </div>
           )}
         </div>
@@ -130,9 +162,14 @@ function progress(lessons: Lesson[], c: CallOut) {
 function CallOutPanel({ co }: { co: CallOut }) {
   const { db } = useStore()
   const sick = userById(db, co.instructorId)!
-  const lessons = co.lessonIds.map((id) => db.lessons.find((l) => l.id === id)!).filter(Boolean).sort((a, b) => a.start - b.start)
+  const lessons = co.lessonIds
+    .map((id) => db.lessons.find((l) => l.id === id)!)
+    .filter(Boolean)
+    .sort((a, b) => a.start - b.start)
   const p = progress(db.lessons, co)
-  const [selId, setSelId] = useState<string | null>(lessons.find((l) => holds(l, co.instructorId))?.id ?? null)
+  const [selId, setSelId] = useState<string | null>(
+    lessons.find((l) => holds(l, co.instructorId))?.id ?? null,
+  )
   const sel = lessons.find((l) => l.id === selId)
   return (
     <div className="detail-grid">
@@ -143,7 +180,8 @@ function CallOutPanel({ co }: { co: CallOut }) {
             <div>
               <h2>{sick.name} called out</h2>
               <div className="sub">
-                {co.dates.map((d) => fmtDate(fromDayKey(d))).join(', ')} · recorded {fmtDateTime(co.recordedAt)}
+                {co.dates.map((d) => fmtDate(fromDayKey(d))).join(', ')} · recorded{' '}
+                {fmtDateTime(co.recordedAt)}
               </div>
             </div>
           </div>
@@ -157,7 +195,17 @@ function CallOutPanel({ co }: { co: CallOut }) {
         <div className="progress" style={{ marginBottom: 14 }}>
           <i style={{ width: `${p.total ? (p.covered / p.total) * 100 : 100}%` }} />
         </div>
-        {co.resolvedAt ? <Alert kind="ok">All of {sick.name.split(' ')[0]}'s affected lessons are covered. Call-out resolved {fmtDateTime(co.resolvedAt)}.</Alert> : <Alert kind="warn">{p.remaining} lesson{p.remaining > 1 ? 's' : ''} still on {sick.name.split(' ')[0]}'s schedule. Select each one to find a replacement.</Alert>}
+        {co.resolvedAt ? (
+          <Alert kind="ok">
+            All of {sick.name.split(' ')[0]}'s affected lessons are covered. Call-out resolved{' '}
+            {fmtDateTime(co.resolvedAt)}.
+          </Alert>
+        ) : (
+          <Alert kind="warn">
+            {p.remaining} lesson{p.remaining > 1 ? 's' : ''} still on {sick.name.split(' ')[0]}'s
+            schedule. Select each one to find a replacement.
+          </Alert>
+        )}
         <div className="lesson-list mt">
           {lessons.map((l) => {
             const still = holds(l, co.instructorId)
@@ -168,17 +216,38 @@ function CallOutPanel({ co }: { co: CallOut }) {
                 lesson={l}
                 selected={l.id === selId}
                 onClick={() => setSelId(l.id)}
-                extra={still ? <span className="badge b-red">Needs coverage</span> : <span className="badge b-Accepted">Covered{others.length ? ` – ${others.map((id) => userById(db, id)?.name).join(' & ')}` : ' – open to claim'}</span>}
+                extra={
+                  still ? (
+                    <span className="badge b-red">Needs coverage</span>
+                  ) : (
+                    <span className="badge b-Accepted">
+                      Covered
+                      {others.length
+                        ? ` – ${others.map((id) => userById(db, id)?.name).join(' & ')}`
+                        : ' – open to claim'}
+                    </span>
+                  )
+                }
               />
             )
           })}
         </div>
       </div>
       {sel && holds(sel, co.instructorId) ? (
-        <Replace co={co} lesson={sel} onDone={() => setSelId(lessons.find((l) => l.id !== sel.id && holds(l, co.instructorId))?.id ?? null)} />
+        <Replace
+          co={co}
+          lesson={sel}
+          onDone={() =>
+            setSelId(lessons.find((l) => l.id !== sel.id && holds(l, co.instructorId))?.id ?? null)
+          }
+        />
       ) : (
         <div className="card">
-          <Empty icon={p.remaining ? MousePointerClick : CircleCheck}>{p.remaining ? 'Select a lesson that needs coverage to find a replacement.' : 'Nothing left to cover.'}</Empty>
+          <Empty icon={p.remaining ? MousePointerClick : CircleCheck}>
+            {p.remaining
+              ? 'Select a lesson that needs coverage to find a replacement.'
+              : 'Nothing left to cover.'}
+          </Empty>
         </div>
       )}
     </div>
@@ -208,21 +277,35 @@ function Replace({ co, lesson, onDone }: { co: CallOut; lesson: Lesson; onDone: 
           {fmtDate(lesson.start)} · {fmtRange(lesson.start, lesson.end)}
         </div>
       </div>
-      {coInstructor.length > 0 && <Alert kind="info">{userById(db, coInstructor[0])?.name} stays on this lesson; only {userById(db, co.instructorId)?.name} is replaced.</Alert>}
+      {coInstructor.length > 0 && (
+        <Alert kind="info">
+          {userById(db, coInstructor[0])?.name} stays on this lesson; only{' '}
+          {userById(db, co.instructorId)?.name} is replaced.
+        </Alert>
+      )}
       {suggestions.length === 0 ? (
-        <Alert kind="warn">No instructor is free at this time. Open it to the Available list – if nobody claims it before your alert window, you'll be alerted to reschedule with the client.</Alert>
+        <Alert kind="warn">
+          No instructor is free at this time. Open it to the Available list – if nobody claims it
+          before your alert window, you'll be alerted to reschedule with the client.
+        </Alert>
       ) : (
         <div className="stack-sm">
           {suggestions.map((s) => (
             <label key={s.user.id} className={`suggest ${pick === s.user.id ? 'on' : ''}`}>
-              <input type="radio" checked={pick === s.user.id} onChange={() => setPick(s.user.id)} />
+              <input
+                type="radio"
+                checked={pick === s.user.id}
+                onChange={() => setPick(s.user.id)}
+              />
               <div className="flex-1">
                 <div className="row tight">
                   <span className="name">{s.user.name}</span>
                   <span className="badge b-gray">{s.weekCount} this week</span>
                 </div>
                 <div className="tiny muted" style={{ marginTop: 2 }}>
-                  Prefers {s.user.preferences.ageGroups.join(', ')} · {s.user.preferences.skillLevels.join(', ')} · max {s.user.preferences.maxLessonsPerDay}/day
+                  Prefers {s.user.preferences.ageGroups.join(', ')} ·{' '}
+                  {s.user.preferences.skillLevels.join(', ')} · max{' '}
+                  {s.user.preferences.maxLessonsPerDay}/day
                 </div>
                 {s.mismatches.map((m) => (
                   <div key={m} className="warnline">
@@ -239,7 +322,11 @@ function Replace({ co, lesson, onDone }: { co: CallOut; lesson: Lesson; onDone: 
         <button className="btn primary" disabled={!pick} onClick={() => go(pick)}>
           <UserCog size={16} /> Assign replacement
         </button>
-        <button className="btn" onClick={() => go(null)} title="Open the lesson to the Available list so any free instructor can claim it">
+        <button
+          className="btn"
+          onClick={() => go(null)}
+          title="Open the lesson to the Available list so any free instructor can claim it"
+        >
           <Hand size={16} /> Ask for volunteers
         </button>
         <Link className="btn ghost right" to={`/lesson/${lesson.id}`}>

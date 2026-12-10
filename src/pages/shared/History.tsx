@@ -21,17 +21,28 @@ export default function History() {
   const [sort, setSort] = useState<'date' | 'instructor' | 'type'>('date')
 
   const searching = isOwner && (first.trim() || last.trim())
-  const nameOf = (l: Lesson) => instructorIds(l).map((id) => userById(db, id)?.name ?? '').join(', ')
+  const nameOf = (l: Lesson) =>
+    instructorIds(l)
+      .map((id) => userById(db, id)?.name ?? '')
+      .join(', ')
   let list = db.lessons.filter((l) => l.start < now).filter((l) => isOwner || holds(l, me.id))
   if (searching) {
     const f = first.trim().toLowerCase()
     const la = last.trim().toLowerCase()
-    list = list.filter((l) => l.clients.some((c) => (!f || c.firstName.toLowerCase() === f) && (!la || c.lastName.toLowerCase() === la)))
+    list = list.filter((l) =>
+      l.clients.some(
+        (c) => (!f || c.firstName.toLowerCase() === f) && (!la || c.lastName.toLowerCase() === la),
+      ),
+    )
   } else {
     list = list.filter((l) => l.start >= fromDayKey(from) && l.start < addDays(fromDayKey(to), 1))
   }
   list.sort((a, b) =>
-    sort === 'instructor' ? nameOf(a).localeCompare(nameOf(b)) || b.start - a.start : sort === 'type' ? a.type.localeCompare(b.type) || b.start - a.start : b.start - a.start,
+    sort === 'instructor'
+      ? nameOf(a).localeCompare(nameOf(b)) || b.start - a.start
+      : sort === 'type'
+        ? a.type.localeCompare(b.type) || b.start - a.start
+        : b.start - a.start,
   )
 
   return (
@@ -39,27 +50,51 @@ export default function History() {
       <div className="page-head">
         <div>
           <h1>Lesson history</h1>
-          <p>{isOwner ? 'All past lessons. Open one to see notes or correct the record.' : 'Lessons you have taught.'}</p>
+          <p>
+            {isOwner
+              ? 'All past lessons. Open one to see notes or correct the record.'
+              : 'Lessons you have taught.'}
+          </p>
         </div>
       </div>
       <div className="card row end">
         <label className="field">
           From
-          <input type="date" value={from} onChange={(e) => e.target.value && setFrom(e.target.value)} disabled={!!searching} />
+          <input
+            type="date"
+            value={from}
+            onChange={(e) => e.target.value && setFrom(e.target.value)}
+            disabled={!!searching}
+          />
         </label>
         <label className="field">
           To
-          <input type="date" value={to} onChange={(e) => e.target.value && setTo(e.target.value)} disabled={!!searching} />
+          <input
+            type="date"
+            value={to}
+            onChange={(e) => e.target.value && setTo(e.target.value)}
+            disabled={!!searching}
+          />
         </label>
         {isOwner && (
           <>
             <label className="field">
               Client first name
-              <input type="text" value={first} onChange={(e) => setFirst(e.target.value)} placeholder="Ava" />
+              <input
+                type="text"
+                value={first}
+                onChange={(e) => setFirst(e.target.value)}
+                placeholder="Ava"
+              />
             </label>
             <label className="field">
               Client last name
-              <input type="text" value={last} onChange={(e) => setLast(e.target.value)} placeholder="Martinez" />
+              <input
+                type="text"
+                value={last}
+                onChange={(e) => setLast(e.target.value)}
+                placeholder="Martinez"
+              />
             </label>
           </>
         )}
@@ -72,7 +107,12 @@ export default function History() {
           </select>
         </label>
       </div>
-      {searching && <Alert kind="info">Showing every past lesson with a client named “{`${first} ${last}`.trim()}”. Matches use first and last name only, so check it's the same person.</Alert>}
+      {searching && (
+        <Alert kind="info">
+          Showing every past lesson with a client named “{`${first} ${last}`.trim()}”. Matches use
+          first and last name only, so check it's the same person.
+        </Alert>
+      )}
       <div className="card flush scroll-x">
         {list.length === 0 ? (
           <Empty icon={SearchX}>No lessons match.</Empty>
@@ -91,7 +131,13 @@ export default function History() {
             </thead>
             <tbody>
               {list.map((l) => (
-                <tr key={l.id} className="click" onClick={() => nav(`/lesson/${l.id}`)} tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && nav(`/lesson/${l.id}`)}>
+                <tr
+                  key={l.id}
+                  className="click"
+                  onClick={() => nav(`/lesson/${l.id}`)}
+                  tabIndex={0}
+                  onKeyDown={(e) => e.key === 'Enter' && nav(`/lesson/${l.id}`)}
+                >
                   <td className="nowrap bold">
                     {fmtDate(l.start)}
                     <div className="tiny muted">{fmtTime(l.start)}</div>
@@ -99,7 +145,9 @@ export default function History() {
                   <td className="nowrap">{l.type}</td>
                   <td>
                     {l.groupSize}
-                    {l.actualStudents != null && l.actualStudents !== l.groupSize && <span className="tiny muted"> (actual {l.actualStudents})</span>}
+                    {l.actualStudents != null && l.actualStudents !== l.groupSize && (
+                      <span className="tiny muted"> (actual {l.actualStudents})</span>
+                    )}
                   </td>
                   <td>{nameOf(l) || <span className="badge b-red">None</span>}</td>
                   {isOwner && <td className="small">{clientNames(l)}</td>}

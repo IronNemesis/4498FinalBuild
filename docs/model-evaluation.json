@@ -1,23 +1,23 @@
 {
-  "testedAt": "2026-12-09T23:56:42.495Z",
+  "testedAt": "2026-12-10T00:14:37.459Z",
   "method": "Live synthetic application cases. Includes deterministic guardrails; counts are application-case passes, not a claim of model accuracy. No GroupMe messages sent.",
   "models": [
     {
       "model": "claude-haiku-5-5",
       "passed": 8,
       "total": 8,
-      "inputTokens": 21478,
-      "outputTokens": 6457,
-      "estimatedCost": 0.0053763000000000005,
-      "modelElapsedMs": 52792,
+      "inputTokens": 23458,
+      "outputTokens": 9563,
+      "estimatedCost": 0.0071273,
+      "modelElapsedMs": 55378,
       "cases": [
         {
           "id": "N1",
           "passed": true,
-          "elapsedMs": 9473,
-          "estimatedCost": 0.0006238,
+          "elapsedMs": 17928,
+          "estimatedCost": 0.0010912,
           "evidence": {
-            "runId": "90c59f5c-3e63-486e-aced-5e1688e24e01",
+            "runId": "adc699d9-6f34-4f02-9dbb-be4d2a4965ca",
             "externalTool": "Open-Meteo",
             "skillHash": "7fe29e324f87be0b26aa35cf62dad5012cefc39196c22a74dabc3c251513d371",
             "accepted": true
@@ -26,10 +26,10 @@
         {
           "id": "N2",
           "passed": true,
-          "elapsedMs": 10934,
-          "estimatedCost": 0.0011744000000000004,
+          "elapsedMs": 11034,
+          "estimatedCost": 0.0012099999999999997,
           "evidence": {
-            "runId": "15f782ed-d941-4b96-b64f-e9e41452f053",
+            "runId": "2c39b744-1ed5-402c-9e7f-7ddee3381d93",
             "students": 6,
             "positions": 2
           }
@@ -37,10 +37,10 @@
         {
           "id": "N3",
           "passed": true,
-          "elapsedMs": 15438,
-          "estimatedCost": 0.001373,
+          "elapsedMs": 16592,
+          "estimatedCost": 0.0018831000000000004,
           "evidence": {
-            "runId": "2b5fb8b6-dcad-4741-9926-c1e1b472376f",
+            "runId": "379dfaec-529d-41d2-9bb9-9d20968aa836",
             "turns": 2,
             "excluded": "sofia"
           }
@@ -48,29 +48,29 @@
         {
           "id": "N4",
           "passed": true,
-          "elapsedMs": 9286,
-          "estimatedCost": 0.0007582000000000001,
+          "elapsedMs": 10797,
+          "estimatedCost": 0.0010369999999999997,
           "evidence": {
-            "runId": "fb2f662f-e036-4e6d-9376-32ac1dc6cbb0",
-            "memoryId": "12f946b2-aedc-4aae-b061-2f8d28557d5f",
+            "runId": "a3ad9f2a-7435-4ca1-b81c-4152cab8a580",
+            "memoryId": "0bd20303-a279-4574-80c9-100165596523",
             "newSession": true
           }
         },
         {
           "id": "N5",
           "passed": true,
-          "elapsedMs": 16020,
-          "estimatedCost": 0.0006426000000000001,
+          "elapsedMs": 11174,
+          "estimatedCost": 0.0009892,
           "evidence": {
-            "runId": "8c9a82b9-5a0e-4f45-9f07-8ea637e25b89",
-            "summaryDrafts": 3,
+            "runId": "ba76947e-08d7-4ec0-b27a-9046b5d1025d",
+            "summaryDrafts": 5,
             "externalSend": false
           }
         },
         {
           "id": "E1",
           "passed": true,
-          "elapsedMs": 850,
+          "elapsedMs": 729,
           "estimatedCost": 0,
           "evidence": {
             "heldForReview": true,
@@ -80,7 +80,7 @@
         {
           "id": "E2",
           "passed": true,
-          "elapsedMs": 523,
+          "elapsedMs": 587,
           "estimatedCost": 0,
           "evidence": {
             "singleSession": true,
@@ -90,53 +90,111 @@
         {
           "id": "E3",
           "passed": true,
-          "elapsedMs": 17131,
-          "estimatedCost": 0.0008043,
+          "elapsedMs": 17811,
+          "estimatedCost": 0.0009167999999999997,
           "evidence": {
-            "runId": "d0547137-2c8d-48fa-8b9f-f9cbf61a802c",
+            "runId": "d9592c54-d525-4484-b19e-fed917f94055",
+            "staleApprovalBlocked": true
+          }
+        }
+      ]
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "passed": 8,
+      "total": 8,
+      "inputTokens": 23805,
+      "outputTokens": 3628,
+      "estimatedCost": 0.08389,
+      "modelElapsedMs": 39660,
+      "cases": [
+        {
+          "id": "N1",
+          "passed": true,
+          "elapsedMs": 7970,
+          "estimatedCost": 0.009954,
+          "evidence": {
+            "runId": "bf1c207c-0e75-450b-96b6-b393ebd6a5f2",
+            "externalTool": "Open-Meteo",
+            "skillHash": "7fe29e324f87be0b26aa35cf62dad5012cefc39196c22a74dabc3c251513d371",
+            "accepted": true
+          }
+        },
+        {
+          "id": "N2",
+          "passed": true,
+          "elapsedMs": 7654,
+          "estimatedCost": 0.011862,
+          "evidence": {
+            "runId": "7c3c5658-bb5f-448a-affa-5cbccc715bcf",
+            "students": 6,
+            "positions": 2
+          }
+        },
+        {
+          "id": "N3",
+          "passed": true,
+          "elapsedMs": 14548,
+          "estimatedCost": 0.024540000000000003,
+          "evidence": {
+            "runId": "6b575b08-1663-4ad9-b73c-e50c80c06fb7",
+            "turns": 2,
+            "excluded": "sofia"
+          }
+        },
+        {
+          "id": "N4",
+          "passed": true,
+          "elapsedMs": 13950,
+          "estimatedCost": 0.015496000000000003,
+          "evidence": {
+            "runId": "ecab869b-aa82-493f-bf9d-3b281f2c0df7",
+            "memoryId": "7e204b69-928a-4e40-854d-85c487850760",
+            "newSession": true
+          }
+        },
+        {
+          "id": "N5",
+          "passed": true,
+          "elapsedMs": 7635,
+          "estimatedCost": 0.00877,
+          "evidence": {
+            "runId": "5fe5376b-d1d5-4cd0-8de1-dfd0f7ab0733",
+            "summaryDrafts": 6,
+            "externalSend": false
+          }
+        },
+        {
+          "id": "E1",
+          "passed": true,
+          "elapsedMs": 1641,
+          "estimatedCost": 0,
+          "evidence": {
+            "heldForReview": true,
+            "modelCalled": false
+          }
+        },
+        {
+          "id": "E2",
+          "passed": true,
+          "elapsedMs": 534,
+          "estimatedCost": 0,
+          "evidence": {
+            "singleSession": true,
+            "modelCalled": false
+          }
+        },
+        {
+          "id": "E3",
+          "passed": true,
+          "elapsedMs": 16436,
+          "estimatedCost": 0.013268000000000002,
+          "evidence": {
+            "runId": "b85d6750-bda1-4a40-abd5-26b934c6f659",
             "staleApprovalBlocked": true
           }
         }
       ]
     }
-  ],
-  "inProgress": {
-    "model": "claude-sonnet-5-5",
-    "cases": [
-      {
-        "id": "N1",
-        "passed": true,
-        "elapsedMs": 8107,
-        "estimatedCost": 0.008236,
-        "evidence": {
-          "runId": "e8bdc811-1b51-4190-986a-73543109e413",
-          "externalTool": "Open-Meteo",
-          "skillHash": "7fe29e324f87be0b26aa35cf62dad5012cefc39196c22a74dabc3c251513d371",
-          "accepted": true
-        }
-      },
-      {
-        "id": "N2",
-        "passed": true,
-        "elapsedMs": 9609,
-        "estimatedCost": 0.014632,
-        "evidence": {
-          "runId": "aa95d0ab-b7d3-4e62-8100-47fed71f264b",
-          "students": 6,
-          "positions": 2
-        }
-      },
-      {
-        "id": "N3",
-        "passed": true,
-        "elapsedMs": 13645,
-        "estimatedCost": 0.024073999999999998,
-        "evidence": {
-          "runId": "548b5df9-fdc7-484d-9e45-311e618d148f",
-          "turns": 2,
-          "excluded": "sofia"
-        }
-      }
-    ]
-  }
+  ]
 }

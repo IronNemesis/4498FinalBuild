@@ -11,8 +11,24 @@ const SRC = {
  * `on` says what it sits on: `"dark"` for always-dark surfaces (sidebar, sign-in hero),
  * `"theme"` to follow light/dark mode.
  */
-export default function Logo({ variant = 'mark', on = 'theme', className = '' }: { variant?: 'mark' | 'full'; on?: 'dark' | 'theme'; className?: string }) {
+export default function Logo({
+  variant = 'mark',
+  on = 'theme',
+  className = '',
+}: {
+  variant?: 'mark' | 'full'
+  on?: 'dark' | 'theme'
+  className?: string
+}) {
   const { theme } = useTheme()
   const tone = on === 'dark' || theme === 'dark' ? 'dark' : 'light'
-  return <img className={`logo-img ${variant} ${className}`} src={SRC[variant][tone]} alt={variant === 'full' ? 'Central Coast Surf School' : ''} aria-hidden={variant === 'mark' ? true : undefined} draggable={false} />
+  return (
+    <img
+      className={`logo-img ${variant} ${className}`}
+      src={SRC[variant][tone]}
+      alt={variant === 'full' ? 'Central Coast Surf School' : ''}
+      aria-hidden={variant === 'mark' ? true : undefined}
+      draggable={false}
+    />
+  )
 }

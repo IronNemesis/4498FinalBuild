@@ -3,7 +3,14 @@ import { useState } from 'react'
 import { Hand, MousePointerClick, Palmtree } from 'lucide-react'
 import { useMe } from '../../auth'
 import { useStore } from '../../domain/store'
-import { checkFree, freeInstructorsFor, instructorIds, isUpcoming, preferenceMismatches, userById } from '../../domain/rules'
+import {
+  checkFree,
+  freeInstructorsFor,
+  instructorIds,
+  isUpcoming,
+  preferenceMismatches,
+  userById,
+} from '../../domain/rules'
 import { claimLesson } from '../../domain/ops'
 import { fmtDate, fmtDuration, fmtRange } from '../../domain/time'
 import { Alert, Empty, LessonRow, useResultToast, revealDetail } from '../../components/ui'
@@ -16,7 +23,9 @@ export default function AvailableLessons() {
   const [sel, setSel] = useState<{ id: string; start: number; end: number } | null>(null)
   const [r, setR] = useState<Result | null>(null)
 
-  const allAvailable = db.lessons.filter((l) => isUpcoming(l, now) && l.positions.some((p) => p.state === 'available')).sort((a, b) => a.start - b.start)
+  const allAvailable = db.lessons
+    .filter((l) => isUpcoming(l, now) && l.positions.some((p) => p.state === 'available'))
+    .sort((a, b) => a.start - b.start)
   const mine = allAvailable.filter((l) => freeInstructorsFor(db, l).some((u) => u.id === me.id))
   const notFree = allAvailable.filter((l) => !mine.includes(l))
   const selected = sel ? db.lessons.find((l) => l.id === sel.id) : undefined
@@ -34,11 +43,18 @@ export default function AvailableLessons() {
       <div className="page-head">
         <div>
           <h1>Available lessons</h1>
-          <p>Lessons with no instructor that fit your availability. First to claim it teaches it – claiming counts as accepting.</p>
+          <p>
+            Lessons with no instructor that fit your availability. First to claim it teaches it –
+            claiming counts as accepting.
+          </p>
         </div>
       </div>
       {r && !r.ok && <Alert kind="error">{r.error}</Alert>}
-      {!me.hasSetAvailability && <Alert kind="warn">Enter your weekly availability first so we can show lessons you're free for.</Alert>}
+      {!me.hasSetAvailability && (
+        <Alert kind="warn">
+          Enter your weekly availability first so we can show lessons you're free for.
+        </Alert>
+      )}
       <div className="split">
         <div className="card">
           <div className="card-head">
@@ -65,8 +81,11 @@ export default function AvailableLessons() {
                       revealDetail()
                     }}
                     extra={
-                      <span className={l.start - now < 24 * 3_600_000 ? 'text-danger bold' : 'muted'}>
-                        {open} position{open > 1 ? 's' : ''} open · starts in {fmtDuration(l.start - now)}
+                      <span
+                        className={l.start - now < 24 * 3_600_000 ? 'text-danger bold' : 'muted'}
+                      >
+                        {open} position{open > 1 ? 's' : ''} open · starts in{' '}
+                        {fmtDuration(l.start - now)}
                       </span>
                     }
                   />
@@ -77,12 +96,25 @@ export default function AvailableLessons() {
           {notFree.length > 0 && (
             <details className="mt">
               <summary className="small muted">
-                {notFree.length} other open lesson{notFree.length > 1 ? 's' : ''} you're not free for
+                {notFree.length} other open lesson{notFree.length > 1 ? 's' : ''} you're not free
+                for
               </summary>
               <div className="lesson-list mt">
                 {notFree.map((l) => {
                   const why = checkFree(db, me, l.start, l.end, l.id)
-                  return <LessonRow key={l.id} lesson={l} extra={<div className="muted">{why.ok ? 'You are already on this lesson.' : why.reason.replace(`${me.name}'s`, 'your').replace(me.name, 'You')}</div>} />
+                  return (
+                    <LessonRow
+                      key={l.id}
+                      lesson={l}
+                      extra={
+                        <div className="muted">
+                          {why.ok
+                            ? 'You are already on this lesson.'
+                            : why.reason.replace(`${me.name}'s`, 'your').replace(me.name, 'You')}
+                        </div>
+                      }
+                    />
+                  )
                 })}
               </div>
             </details>
@@ -90,7 +122,13 @@ export default function AvailableLessons() {
         </div>
         <div id="detail">
           {selected ? (
-            <ClaimPanel lesson={selected} changed={selected.start !== sel!.start || selected.end !== sel!.end || !!selected.cancelled} onClaim={claim} />
+            <ClaimPanel
+              lesson={selected}
+              changed={
+                selected.start !== sel!.start || selected.end !== sel!.end || !!selected.cancelled
+              }
+              onClaim={claim}
+            />
           ) : (
             <div className="card">
               <Empty icon={MousePointerClick}>Pick a lesson to see its details and claim it.</Empty>
@@ -102,7 +140,15 @@ export default function AvailableLessons() {
   )
 }
 
-function ClaimPanel({ lesson, changed, onClaim }: { lesson: Lesson; changed: boolean; onClaim: () => void }) {
+function ClaimPanel({
+  lesson,
+  changed,
+  onClaim,
+}: {
+  lesson: Lesson
+  changed: boolean
+  onClaim: () => void
+}) {
   const me = useMe()
   const { db } = useStore()
   const notes = preferenceMismatches(db, me, lesson)
@@ -118,7 +164,12 @@ function ClaimPanel({ lesson, changed, onClaim }: { lesson: Lesson; changed: boo
           {fmtRange(lesson.start, lesson.end)} · {lesson.location}
         </div>
       </div>
-      {changed && <Alert kind="warn">This lesson was changed in FareHarbor since you opened it. Claiming will be refused – reopen it from the list.</Alert>}
+      {changed && (
+        <Alert kind="warn">
+          This lesson was changed in FareHarbor since you opened it. Claiming will be refused –
+          reopen it from the list.
+        </Alert>
+      )}
       {notes.length > 0 && (
         <Alert kind="info">
           Heads up – this lesson doesn't match your preferences (you can still claim it):
@@ -132,13 +183,16 @@ function ClaimPanel({ lesson, changed, onClaim }: { lesson: Lesson; changed: boo
       <dl className="kv">
         <dt>Group size</dt>
         <dd>
-          {lesson.groupSize} · {open} of {lesson.positions.length} instructor position{lesson.positions.length > 1 ? 's' : ''} open
+          {lesson.groupSize} · {open} of {lesson.positions.length} instructor position
+          {lesson.positions.length > 1 ? 's' : ''} open
         </dd>
         <dt>Clients</dt>
         <dd>
           {lesson.clients.map((c, i) => (
             <div key={i} className="client">
-              <span className="initials">{`${c.firstName[0] ?? ''}${c.lastName[0] ?? ''}`.toUpperCase() || '?'}</span>
+              <span className="initials">
+                {`${c.firstName[0] ?? ''}${c.lastName[0] ?? ''}`.toUpperCase() || '?'}
+              </span>
               <span>
                 {c.firstName} {c.lastName}
                 <div className="tiny">

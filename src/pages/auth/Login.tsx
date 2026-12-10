@@ -30,7 +30,9 @@ export default function Login() {
     setError(null)
   }
 
-  const people = db.users.filter((u) => u.active).sort((a, b) => (a.role === b.role ? 0 : a.role === 'owner' ? -1 : 1))
+  const people = db.users
+    .filter((u) => u.active)
+    .sort((a, b) => (a.role === b.role ? 0 : a.role === 'owner' ? -1 : 1))
   return (
     <AuthScreen>
       <h1>Sign in</h1>
@@ -40,7 +42,14 @@ export default function Login() {
         {error && <Alert kind="error">{error}</Alert>}
         <label className="field">
           Email
-          <input type="email" autoComplete="username" placeholder="you@centralcoastsurf.test" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <input
+            type="email"
+            autoComplete="username"
+            placeholder="you@centralcoastsurf.test"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
         </label>
         <label className="field">
           <span className="row" style={{ justifyContent: 'space-between' }}>
@@ -49,7 +58,13 @@ export default function Login() {
               Forgot password?
             </Link>
           </span>
-          <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <input
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
         </label>
         <button className="btn primary lg block" type="submit">
           <LogIn size={17} />
@@ -58,11 +73,17 @@ export default function Login() {
       </form>
       <div className="or">Grading demo accounts</div>
       <p className="tiny muted" style={{ marginBottom: 10 }}>
-        Pick a person to fill in their sign-in (password “{DEMO_PASSWORD}”). Use a second tab to be the owner and an instructor at once.
+        Pick a person to fill in their sign-in (password “{DEMO_PASSWORD}”). Use a second tab to be
+        the owner and an instructor at once.
       </p>
       <div className="demo-users">
         {people.map((u) => (
-          <button key={u.id} type="button" className={`${u.role === 'owner' ? 'owner' : ''} ${email === u.email ? 'on' : ''}`} onClick={() => quick(u.email)}>
+          <button
+            key={u.id}
+            type="button"
+            className={`${u.role === 'owner' ? 'owner' : ''} ${email === u.email ? 'on' : ''}`}
+            onClick={() => quick(u.email)}
+          >
             <span className="avatar">{initials(u.name)}</span>
             <span style={{ minWidth: 0 }}>
               <b>{u.name}</b>

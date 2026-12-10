@@ -4,11 +4,7 @@
 export type Role = 'owner' | 'instructor'
 
 export type LessonType =
-  | 'Group Lesson'
-  | 'Private Group'
-  | 'Private (2-person)'
-  | 'Private (1-on-1)'
-  | 'Kayak Tour'
+  'Group Lesson' | 'Private Group' | 'Private (2-person)' | 'Private (1-on-1)' | 'Kayak Tour'
 
 export const LESSON_TYPES: LessonType[] = [
   'Group Lesson',
@@ -33,13 +29,7 @@ export const LOCATIONS = [
 ]
 
 export type LessonStatus =
-  | 'Unassigned'
-  | 'Assigned'
-  | 'Accepted'
-  | 'Available'
-  | 'Completed'
-  | 'Cancelled'
-  | 'Needs review'
+  'Unassigned' | 'Assigned' | 'Accepted' | 'Available' | 'Completed' | 'Cancelled' | 'Needs review'
 
 /** One instructor slot on a lesson. Lessons need one position per 5 students. */
 export type PositionState = 'unassigned' | 'available' | 'assigned' | 'accepted'
@@ -114,10 +104,27 @@ export interface ChangeEntry {
 export interface ReleaseRecord {
   instructorId: string
   at: number
-  reason: 'Instructor declined' | 'Not accepted in time' | 'Call-out' | 'Schedule conflict after booking change' | 'Removed by owner'
+  reason:
+    | 'Group size reduced'
+    | 'Instructor declined'
+    | 'Not accepted in time'
+    | 'Call-out'
+    | 'Schedule conflict after booking change'
+    | 'Removed by owner'
 }
 
-export interface BookingComponent { bookingNumber:string;date:string;startTime:string;durationMin:number;type:LessonType|'';location:string;groupSize:number;clients:Client[];contact:{name:string;phone:string;email:string};customerNotes:string }
+export interface BookingComponent {
+  bookingNumber: string
+  date: string
+  startTime: string
+  durationMin: number
+  type: LessonType | ''
+  location: string
+  groupSize: number
+  clients: Client[]
+  contact: { name: string; phone: string; email: string }
+  customerNotes: string
+}
 
 export interface Lesson {
   components?: BookingComponent[]
@@ -217,4 +224,11 @@ export interface Undo {
 
 export type Result<T = undefined> =
   | { ok: true; value: T; message?: string; undo?: Undo }
-  | { ok: false; error: string; code?: string; details?: string[]; conflict?: Lesson; userId?: string }
+  | {
+      ok: false
+      error: string
+      code?: string
+      details?: string[]
+      conflict?: Lesson
+      userId?: string
+    }

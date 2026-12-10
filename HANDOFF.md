@@ -5,11 +5,11 @@
 - App link: https://ironnemesis.github.io/4498FinalBuild/
 - Owner test login: `justin@centralcoastsurf.test` / `surf1234`.
 - Instructor test login: click the recommended instructor's account on the sign-in page; all seeded accounts use `surf1234`.
-- To run a case: sign in as Justin, open **Scheduling agent → Grading cases**, then click **Load N1** (or the case ID). The exact inputs are defined in `supabase/functions/_shared/fixtures.ts`, mirrored by the visible cards. The case loader adds synthetic bookings with unique booking numbers and visible demo location suffixes so previous cases are preserved.
+- To run a case: sign in as Justin, open **Scheduling agent → Grading cases**, then click **Load N1** (or the case ID). The exact inputs are defined in `test-data/cases.json` (runtime source: `supabase/functions/_shared/fixtures.ts`), mirrored by the visible cards. The case loader adds synthetic bookings with unique booking numbers and visible demo location suffixes so previous cases are preserved. Times below are preferred: if earlier rehearsals occupy that slot, the loader chooses the next slot with enough genuinely eligible instructors. N5 always stays tomorrow. The loaded lesson shows the actual date/time; no conflict rule is bypassed.
 - Where to see results: **Recommend & review**, **Run history**, **Memory**, **Messages**, lesson details and the shared calendar. **Demo → In-app notifications** shows internal notices; it is not evidence of real email delivery.
 - Reset: **not needed**. Load a new isolated case for a new attempt. Saved memories are persistent; inspect/delete only your own test preference if it would affect a different case. The owner-only full reset is optional and removes scheduling runs/memory; do not use it during someone else's session. Real delivery audit is retained.
 - Time: all lesson times use America/Los_Angeles. Fixture dates are relative to the visible demo clock. Return Demo → Clock to real time before testing; leave the scheduler running.
-- Live services: Supabase, Anthropic, Open-Meteo. FareHarbor intake is simulated. A marine lookup must report **ok** to demonstrate a successful external-tool call; unavailable results are honestly recorded and can be retried in a fresh run. GroupMe is optional until its bot credential is provisioned; sending requires a separate explicit approval.
+- Live services: Supabase, Anthropic, Open-Meteo. FareHarbor intake is simulated. A marine lookup must report **ok** to demonstrate a successful external-tool call; unavailable results are honestly recorded and can be retried in a fresh run. GroupMe is configured; sending requires a separate explicit approval. Its demo limit is 3 posts/minute and 10/day.
 - Budget: at most 8 model calls/minute and 100/day across the shared demo. If reached, wait and retry; no proposal is assigned on an error.
 
 ## Test cases
@@ -34,9 +34,9 @@
 
 ### N4 (normal): Preference survives sign-out
 - Shows: across-session memory and owner control.
-- Input: **Load N4**. One beginner student, age 11, five days ahead at 09:00. In Memory save: `For synthetic student Demo N4, prefer Kai Nakamura when eligible. This is a manager-approved continuity preference.`
+- Input: **Load N4**. One beginner student, age 11, five days ahead at 09:00. In Memory save: `For synthetic student Demo N4, prioritize instructor preferences for beginner children over spreading workload. Availability and conflicts still take priority.`
 - Steps: sign out, sign back in as Justin, load a fresh N4 case and Start new run with blank guidance. Inspect saved evidence.
-- Expected result: the saved preference is retrieved and visibly cited if applied. Kai is preferred only if eligible; a conflict or unavailable schedule still blocks him. Memory can be inspected or deleted by the owner.
+- Expected result: the saved preference is retrieved and visibly cited if applied. The recommendation applies the saved priority while preserving availability and conflict checks. Memory can be inspected or deleted by the owner.
 
 ### N5 (normal): Next-day summary and message checkpoint
 - Shows: confirmed-only summaries, empty schedules, review/edit/reject.

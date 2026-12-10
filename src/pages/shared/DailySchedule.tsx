@@ -20,7 +20,9 @@ export default function DailySchedule() {
   const all = db.lessons.filter((l) => dayKey(l.start) === date).sort((a, b) => a.start - b.start)
   const lessons = onlyMine ? all.filter((l) => holds(l, me.id)) : all
   const active = all.filter((l) => !l.cancelled)
-  const staff = [...new Set(active.flatMap(instructorIds))].map((id) => userById(db, id)!).sort((a, b) => a.name.localeCompare(b.name))
+  const staff = [...new Set(active.flatMap(instructorIds))]
+    .map((id) => userById(db, id)!)
+    .sort((a, b) => a.name.localeCompare(b.name))
   const go = (n: number) => nav(`/day/${dayKey(addDays(day, n))}`)
 
   return (
@@ -30,14 +32,20 @@ export default function DailySchedule() {
           <div className="eyebrow">{date === dayKey(now) ? 'Today' : 'Daily schedule'}</div>
           <h1>{fmtDateLong(day)}</h1>
           <p>
-            {active.length} group{active.length === 1 ? '' : 's'} · {staff.length} instructor{staff.length === 1 ? '' : 's'} working
+            {active.length} group{active.length === 1 ? '' : 's'} · {staff.length} instructor
+            {staff.length === 1 ? '' : 's'} working
           </p>
         </div>
         <div className="page-actions">
           <button className="icon-btn" onClick={() => go(-1)} aria-label="Previous day">
             <ChevronLeft size={17} />
           </button>
-          <input type="date" value={date} onChange={(e) => e.target.value && nav(`/day/${e.target.value}`)} className="w-auto" />
+          <input
+            type="date"
+            value={date}
+            onChange={(e) => e.target.value && nav(`/day/${e.target.value}`)}
+            className="w-auto"
+          />
           <button className="icon-btn" onClick={() => go(1)} aria-label="Next day">
             <ChevronRight size={17} />
           </button>
@@ -56,12 +64,19 @@ export default function DailySchedule() {
             </h2>
             {me.role === 'instructor' && (
               <label className="check small">
-                <input type="checkbox" checked={onlyMine} onChange={(e) => setOnlyMine(e.target.checked)} /> Only my lessons
+                <input
+                  type="checkbox"
+                  checked={onlyMine}
+                  onChange={(e) => setOnlyMine(e.target.checked)}
+                />{' '}
+                Only my lessons
               </label>
             )}
           </div>
           {lessons.length === 0 ? (
-            <Empty icon={CalendarX}>{onlyMine ? 'You have no lessons this day.' : 'No lessons this day.'}</Empty>
+            <Empty icon={CalendarX}>
+              {onlyMine ? 'You have no lessons this day.' : 'No lessons this day.'}
+            </Empty>
           ) : (
             <div className="lesson-list">
               {lessons.map((l) => {
@@ -75,8 +90,14 @@ export default function DailySchedule() {
                     onClick={() => nav(`/lesson/${l.id}`)}
                     extra={
                       <div className="row tight">
-                        <span className={`badge ${priv ? 'b-blue' : 'b-gray'}`}>{priv ? 'Private' : l.type === 'Kayak Tour' ? 'Tour' : 'Public group'}</span>
-                        {l.positions.length > 1 && status !== 'Cancelled' && <span className="badge b-Needs">Needs {l.positions.length} instructors</span>}
+                        <span className={`badge ${priv ? 'b-blue' : 'b-gray'}`}>
+                          {priv ? 'Private' : l.type === 'Kayak Tour' ? 'Tour' : 'Public group'}
+                        </span>
+                        {l.positions.length > 1 && status !== 'Cancelled' && (
+                          <span className="badge b-Needs">
+                            Needs {l.positions.length} instructors
+                          </span>
+                        )}
                       </div>
                     }
                   />
@@ -101,7 +122,10 @@ export default function DailySchedule() {
                 return (
                   <div key={u.id} className="note">
                     <div className="row">
-                      <span className="avatar" style={{ width: 30, height: 30, fontSize: '0.7rem' }}>
+                      <span
+                        className="avatar"
+                        style={{ width: 30, height: 30, fontSize: '0.7rem' }}
+                      >
                         {initials(u.name)}
                       </span>
                       <b>{u.name}</b>
@@ -113,7 +137,10 @@ export default function DailySchedule() {
                     <div className="stack-sm" style={{ gap: 2, marginTop: 8 }}>
                       {theirs.map((l) => (
                         <div key={l.id} className="small">
-                          <span className="num bold">{fmtRange(l.start, l.end)}</span> <span className="muted">· {l.type} ({l.groupSize}) · {l.location.split(' – ')[0]}</span>
+                          <span className="num bold">{fmtRange(l.start, l.end)}</span>{' '}
+                          <span className="muted">
+                            · {l.type} ({l.groupSize}) · {l.location.split(' – ')[0]}
+                          </span>
                         </div>
                       ))}
                     </div>

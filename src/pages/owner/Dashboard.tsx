@@ -1,11 +1,42 @@
 // UC-15 View Owner Dashboard
 import { useMemo, useState, type ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { CalendarDays, CircleCheck, Hand, Hourglass, Siren, TrendingUp, TriangleAlert, UserCog, X } from 'lucide-react'
+import {
+  CalendarDays,
+  CircleCheck,
+  Hand,
+  Hourglass,
+  Siren,
+  TrendingUp,
+  TriangleAlert,
+  UserCog,
+  X,
+} from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useStore } from '../../domain/store'
-import { activeInstructors, checkFree, freeInstructorsFor, holds, instructorsRequired, isUpcoming, lessonStatus, openCount, withinAvailability } from '../../domain/rules'
-import { DAY, DAY_SHORT, HOUR, addDays, dayKey, fmtDate, fmtDateLong, fmtDateTime, fmtDuration, fromDayKey } from '../../domain/time'
+import {
+  activeInstructors,
+  checkFree,
+  freeInstructorsFor,
+  holds,
+  instructorsRequired,
+  isUpcoming,
+  lessonStatus,
+  openCount,
+  withinAvailability,
+} from '../../domain/rules'
+import {
+  DAY,
+  DAY_SHORT,
+  HOUR,
+  addDays,
+  dayKey,
+  fmtDate,
+  fmtDateLong,
+  fmtDateTime,
+  fmtDuration,
+  fromDayKey,
+} from '../../domain/time'
 import { Alert, Countdown, Empty, LessonRow } from '../../components/ui'
 import { initials } from '../../components/initials'
 import type { Lesson } from '../../domain/types'
@@ -20,14 +51,19 @@ export default function Dashboard() {
 
   const upcoming = db.lessons.filter((l) => isUpcoming(l, now)).sort((a, b) => a.start - b.start)
   const windowMs = db.settings.alertWindowHours * HOUR
-  const alerts = upcoming.filter((l) => openCount(l) > 0 && l.missingFields.length === 0 && l.start - now <= windowMs)
+  const alerts = upcoming.filter(
+    (l) => openCount(l) > 0 && l.missingFields.length === 0 && l.start - now <= windowMs,
+  )
   const unassigned = upcoming.filter((l) => lessonStatus(l, now) === 'Unassigned')
   const awaiting = upcoming
     .filter((l) => l.positions.some((p) => p.state === 'assigned'))
     .sort((a, b) => minDeadline(a) - minDeadline(b))
   const available = upcoming.filter((l) => lessonStatus(l, now) === 'Available')
   const review = upcoming.filter((l) => l.missingFields.length > 0)
-  const failed = upcoming.filter((l) => l.positions.some((p) => p.notificationFailed && p.instructorId) || l.fareHarborNotUpdated)
+  const failed = upcoming.filter(
+    (l) =>
+      l.positions.some((p) => p.notificationFailed && p.instructorId) || l.fareHarborNotUpdated,
+  )
 
   const rangeStart = fromDayKey(from)
   const rangeEnd = fromDayKey(to) + DAY
@@ -39,7 +75,12 @@ export default function Dashboard() {
 
   const inst = activeInstructors(db)
   const workload = inst
-    .map((u) => ({ u, n: db.lessons.filter((l) => !l.cancelled && holds(l, u.id) && l.start >= rangeStart && l.start < rangeEnd).length }))
+    .map((u) => ({
+      u,
+      n: db.lessons.filter(
+        (l) => !l.cancelled && holds(l, u.id) && l.start >= rangeStart && l.start < rangeEnd,
+      ).length,
+    }))
     .sort((a, b) => b.n - a.n)
   const maxLoad = Math.max(1, ...workload.map((w) => w.n))
 
@@ -47,13 +88,18 @@ export default function Dashboard() {
     const ls = db.lessons.filter((l) => !l.cancelled && dayKey(l.start) === dayKey(d))
     const need = ls.reduce((s, l) => s + instructorsRequired(l.groupSize), 0)
     // An instructor counts as available that day if they have any weekly availability on that weekday and have not called out.
-    const avail = inst.filter((u) => u.availability[new Date(d).getDay()].length > 0 && !db.callOuts.some((c) => c.instructorId === u.id && c.dates.includes(dayKey(d)))).length
+    const avail = inst.filter(
+      (u) =>
+        u.availability[new Date(d).getDay()].length > 0 &&
+        !db.callOuts.some((c) => c.instructorId === u.id && c.dates.includes(dayKey(d))),
+    ).length
     return { d, need, avail, lessons: ls.length }
   })
   const maxBar = Math.max(1, ...demand.map((x) => Math.max(x.need, x.avail)))
   const focusUser = inst.find((u) => u.id === focus)
 
-  const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const jump = (id: string) =>
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
   return (
     <div className="stack">
@@ -74,10 +120,39 @@ export default function Dashboard() {
       </div>
 
       <div className="kpis">
-        <Kpi label="Need an instructor soon" n={alerts.length} sub={`Starting within ${db.settings.alertWindowHours} h`} icon={Siren} alert={alerts.length > 0} tone="ok" onClick={() => jump('attention')} />
-        <Kpi label="Unassigned" n={unassigned.length} sub="Waiting for you to assign" icon={UserCog} tone="unassigned" onClick={() => nav('/assign')} />
-        <Kpi label="Awaiting acceptance" n={awaiting.length} sub="Assigned, not yet accepted" icon={Hourglass} tone="assigned" onClick={() => jump('awaiting')} />
-        <Kpi label="Open to claim" n={available.length} sub="On the Available list" icon={Hand} tone="available" onClick={() => jump('available')} />
+        <Kpi
+          label="Need an instructor soon"
+          n={alerts.length}
+          sub={`Starting within ${db.settings.alertWindowHours} h`}
+          icon={Siren}
+          alert={alerts.length > 0}
+          tone="ok"
+          onClick={() => jump('attention')}
+        />
+        <Kpi
+          label="Unassigned"
+          n={unassigned.length}
+          sub="Waiting for you to assign"
+          icon={UserCog}
+          tone="unassigned"
+          onClick={() => nav('/assign')}
+        />
+        <Kpi
+          label="Awaiting acceptance"
+          n={awaiting.length}
+          sub="Assigned, not yet accepted"
+          icon={Hourglass}
+          tone="assigned"
+          onClick={() => jump('awaiting')}
+        />
+        <Kpi
+          label="Open to claim"
+          n={available.length}
+          sub="On the Available list"
+          icon={Hand}
+          tone="available"
+          onClick={() => jump('available')}
+        />
       </div>
 
       <div className="card" id="attention">
@@ -86,7 +161,10 @@ export default function Dashboard() {
             <h2>
               <Siren size={17} className={alerts.length ? 'danger' : ''} /> Needs an instructor soon
             </h2>
-            <div className="sub">Lessons with an open position starting within your {db.settings.alertWindowHours}-hour alert window</div>
+            <div className="sub">
+              Lessons with an open position starting within your {db.settings.alertWindowHours}-hour
+              alert window
+            </div>
           </div>
           {alerts.length > 0 && <span className="badge b-red">{alerts.length} to cover</span>}
         </div>
@@ -104,7 +182,11 @@ export default function Dashboard() {
                   onClick={() => open(l)}
                   extra={
                     <span className="text-danger bold">
-                      Starts in {fmtDuration(l.start - now)} · {openCount(l)} open position{openCount(l) > 1 ? 's' : ''} · {free === 0 ? 'no instructors free – reschedule with the client' : `${free} instructor${free > 1 ? 's' : ''} free`}
+                      Starts in {fmtDuration(l.start - now)} · {openCount(l)} open position
+                      {openCount(l) > 1 ? 's' : ''} ·{' '}
+                      {free === 0
+                        ? 'no instructors free – reschedule with the client'
+                        : `${free} instructor${free > 1 ? 's' : ''} free`}
                     </span>
                   }
                 />
@@ -125,12 +207,16 @@ export default function Dashboard() {
           <div className="stack-sm">
             {review.map((l) => (
               <Alert key={l.id} kind="warn">
-                Booking #{l.bookingNumber} ({fmtDate(l.start)}) is missing: {l.missingFields.join(', ')}. <Link to={`/lesson/${l.id}`}>Review</Link>
+                Booking #{l.bookingNumber} ({fmtDate(l.start)}) is missing:{' '}
+                {l.missingFields.join(', ')}. <Link to={`/lesson/${l.id}`}>Review</Link>
               </Alert>
             ))}
             {failed.map((l) => (
               <Alert key={l.id} kind="error">
-                {l.fareHarborNotUpdated ? `FareHarbor not updated for booking #${l.bookingNumber} – make the change in FareHarbor.` : `Notification failed for booking #${l.bookingNumber} – call the instructor.`} <Link to={`/lesson/${l.id}`}>Open</Link>
+                {l.fareHarborNotUpdated
+                  ? `FareHarbor not updated for booking #${l.bookingNumber} – make the change in FareHarbor.`
+                  : `Notification failed for booking #${l.bookingNumber} – call the instructor.`}{' '}
+                <Link to={`/lesson/${l.id}`}>Open</Link>
               </Alert>
             ))}
           </div>
@@ -138,12 +224,24 @@ export default function Dashboard() {
       )}
 
       <div className="grid grid-3">
-        <StatusList id="unassigned" title="Unassigned" count={unassigned.length} empty="Nothing to assign." icon={UserCog}>
+        <StatusList
+          id="unassigned"
+          title="Unassigned"
+          count={unassigned.length}
+          empty="Nothing to assign."
+          icon={UserCog}
+        >
           {unassigned.slice(0, 6).map((l) => (
             <LessonRow key={l.id} lesson={l} onClick={() => nav(`/assign?lesson=${l.id}`)} />
           ))}
         </StatusList>
-        <StatusList id="awaiting" title="Awaiting acceptance" count={awaiting.length} empty="No assignments waiting." icon={Hourglass}>
+        <StatusList
+          id="awaiting"
+          title="Awaiting acceptance"
+          count={awaiting.length}
+          empty="No assignments waiting."
+          icon={Hourglass}
+        >
           {awaiting.slice(0, 6).map((l) => (
             <LessonRow
               key={l.id}
@@ -157,7 +255,13 @@ export default function Dashboard() {
             />
           ))}
         </StatusList>
-        <StatusList id="available" title="Open to claim" count={available.length} empty="No open lessons." icon={Hand}>
+        <StatusList
+          id="available"
+          title="Open to claim"
+          count={available.length}
+          empty="No open lessons."
+          icon={Hand}
+        >
           {available.slice(0, 6).map((l) => (
             <LessonRow key={l.id} lesson={l} onClick={() => open(l)} />
           ))}
@@ -177,11 +281,20 @@ export default function Dashboard() {
           <div className="row tight end">
             <label className="field">
               From
-              <input type="date" value={from} onChange={(e) => e.target.value && setFrom(e.target.value)} />
+              <input
+                type="date"
+                value={from}
+                onChange={(e) => e.target.value && setFrom(e.target.value)}
+              />
             </label>
             <label className="field">
               To
-              <input type="date" value={to} min={from} onChange={(e) => e.target.value && setTo(e.target.value)} />
+              <input
+                type="date"
+                value={to}
+                min={from}
+                onChange={(e) => e.target.value && setTo(e.target.value)}
+              />
             </label>
           </div>
         </div>
@@ -190,12 +303,19 @@ export default function Dashboard() {
             <div className="section-title">Lessons per instructor · click a name for details</div>
             <div className="bars">
               {workload.map(({ u, n }) => (
-                <button key={u.id} className={`bar-row ${focus === u.id ? 'on' : ''}`} onClick={() => setFocus(focus === u.id ? '' : u.id)}>
+                <button
+                  key={u.id}
+                  className={`bar-row ${focus === u.id ? 'on' : ''}`}
+                  onClick={() => setFocus(focus === u.id ? '' : u.id)}
+                >
                   <span className="nowrap" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {u.name}
                   </span>
                   <span className="bar-track">
-                    <span className="bar-fill" style={{ display: 'block', width: `${(n / maxLoad) * 100}%` }} />
+                    <span
+                      className="bar-fill"
+                      style={{ display: 'block', width: `${(n / maxLoad) * 100}%` }}
+                    />
                   </span>
                   <span className="n">{n}</span>
                 </button>
@@ -204,14 +324,29 @@ export default function Dashboard() {
           </div>
           <div>
             <div className="section-title">Instructors needed vs available</div>
-            <div className="demand" style={{ gridTemplateColumns: `repeat(${Math.min(days.length, 14)}, minmax(0, 1fr))` }}>
+            <div
+              className="demand"
+              style={{
+                gridTemplateColumns: `repeat(${Math.min(days.length, 14)}, minmax(0, 1fr))`,
+              }}
+            >
               {demand.slice(0, 14).map((x) => {
                 const short = x.need > x.avail
                 return (
-                  <div key={x.d} className={`demand-col ${short ? 'short' : ''}`} title={`${fmtDate(x.d)}: ${x.need} needed, ${x.avail} available, ${x.lessons} lessons`}>
+                  <div
+                    key={x.d}
+                    className={`demand-col ${short ? 'short' : ''}`}
+                    title={`${fmtDate(x.d)}: ${x.need} needed, ${x.avail} available, ${x.lessons} lessons`}
+                  >
                     <div className="demand-bars">
-                      <div className={short ? 'bar-short' : 'bar-need'} style={{ height: `${(x.need / maxBar) * 100}%` }} />
-                      <div className="bar-avail" style={{ height: `${(x.avail / maxBar) * 100}%` }} />
+                      <div
+                        className={short ? 'bar-short' : 'bar-need'}
+                        style={{ height: `${(x.need / maxBar) * 100}%` }}
+                      />
+                      <div
+                        className="bar-avail"
+                        style={{ height: `${(x.avail / maxBar) * 100}%` }}
+                      />
                     </div>
                     <b>
                       {x.need}/{x.avail}
@@ -251,14 +386,37 @@ export default function Dashboard() {
             </div>
             <div className="small mt">
               <span className="muted">Weekly availability: </span>
-              {focusUser.availability.map((r, i) => (r.length ? `${DAY_SHORT[i]} ${r.map((x) => `${x.start}–${x.end}`).join(', ')}` : null)).filter(Boolean).join(' · ') || 'None entered'}
+              {focusUser.availability
+                .map((r, i) =>
+                  r.length
+                    ? `${DAY_SHORT[i]} ${r.map((x) => `${x.start}–${x.end}`).join(', ')}`
+                    : null,
+                )
+                .filter(Boolean)
+                .join(' · ') || 'None entered'}
             </div>
             <div className="lesson-list mt">
               {db.lessons
-                .filter((l) => !l.cancelled && holds(l, focusUser.id) && l.start >= rangeStart && l.start < rangeEnd)
+                .filter(
+                  (l) =>
+                    !l.cancelled &&
+                    holds(l, focusUser.id) &&
+                    l.start >= rangeStart &&
+                    l.start < rangeEnd,
+                )
                 .sort((a, b) => a.start - b.start)
                 .map((l) => (
-                  <LessonRow key={l.id} lesson={l} onClick={() => open(l)} extra={!withinAvailability(focusUser, l.start, l.end) || !checkFree(db, focusUser, l.start, l.end, l.id).ok ? <span className="badge b-red">Outside availability</span> : undefined} />
+                  <LessonRow
+                    key={l.id}
+                    lesson={l}
+                    onClick={() => open(l)}
+                    extra={
+                      !withinAvailability(focusUser, l.start, l.end) ||
+                      !checkFree(db, focusUser, l.start, l.end, l.id).ok ? (
+                        <span className="badge b-red">Outside availability</span>
+                      ) : undefined
+                    }
+                  />
                 ))}
             </div>
           </div>
@@ -269,7 +427,23 @@ export default function Dashboard() {
   )
 }
 
-function Kpi({ label, n, sub, icon: Icon, tone, alert, onClick }: { label: string; n: number; sub: string; icon: LucideIcon; tone: string; alert?: boolean; onClick: () => void }) {
+function Kpi({
+  label,
+  n,
+  sub,
+  icon: Icon,
+  tone,
+  alert,
+  onClick,
+}: {
+  label: string
+  n: number
+  sub: string
+  icon: LucideIcon
+  tone: string
+  alert?: boolean
+  onClick: () => void
+}) {
   return (
     <button type="button" className={`kpi ${alert ? 'alert' : ''}`} onClick={onClick}>
       <span className="kpi-top">
@@ -285,10 +459,26 @@ function Kpi({ label, n, sub, icon: Icon, tone, alert, onClick }: { label: strin
 }
 
 function minDeadline(l: Lesson) {
-  return Math.min(...l.positions.filter((p) => p.state === 'assigned').map((p) => p.deadline ?? Infinity))
+  return Math.min(
+    ...l.positions.filter((p) => p.state === 'assigned').map((p) => p.deadline ?? Infinity),
+  )
 }
 
-function StatusList({ id, title, count, empty, icon, children }: { id: string; title: string; count: number; empty: string; icon: LucideIcon; children: ReactNode }) {
+function StatusList({
+  id,
+  title,
+  count,
+  empty,
+  icon,
+  children,
+}: {
+  id: string
+  title: string
+  count: number
+  empty: string
+  icon: LucideIcon
+  children: ReactNode
+}) {
   const Icon = icon
   return (
     <div className="card" id={id}>
@@ -298,7 +488,11 @@ function StatusList({ id, title, count, empty, icon, children }: { id: string; t
         </h2>
         <span className="count">{count}</span>
       </div>
-      {count === 0 ? <Empty icon={CircleCheck}>{empty}</Empty> : <div className="lesson-list">{children}</div>}
+      {count === 0 ? (
+        <Empty icon={CircleCheck}>{empty}</Empty>
+      ) : (
+        <div className="lesson-list">{children}</div>
+      )}
     </div>
   )
 }

@@ -39,7 +39,13 @@ function releaseUnaccepted(db: DB, l: Lesson, t: number) {
   }
   if (!released.length) return
   l.version++
-  l.changes.push({ at: t, by: 'System', field: 'Instructor', old: released.map((u) => u.name).join(', '), new: 'Released – not accepted in time' })
+  l.changes.push({
+    at: t,
+    by: 'System',
+    field: 'Instructor',
+    old: released.map((u) => u.name).join(', '),
+    new: 'Released – not accepted in time',
+  })
 
   let failed = false
   for (const u of released) {
@@ -53,7 +59,12 @@ function releaseUnaccepted(db: DB, l: Lesson, t: number) {
         { lessonId: l.id },
       ) || failed
   }
-  const freeCount = notifyFreeInstructors(db, l, t, released.map((u) => u.id))
+  const freeCount = notifyFreeInstructors(
+    db,
+    l,
+    t,
+    released.map((u) => u.id),
+  )
   failed =
     !sendEmail(
       db,
@@ -95,13 +106,19 @@ export function runScheduler(db: DB, t: number): boolean {
   if (db.demo.schedulerPaused) return false
   let changed = false
   // E4: if a run was missed, every overdue lesson is handled in order of start time.
-  const upcoming = db.lessons.filter((l) => !l.cancelled && l.start > t).sort((a, b) => a.start - b.start)
+  const upcoming = db.lessons
+    .filter((l) => !l.cancelled && l.start > t)
+    .sort((a, b) => a.start - b.start)
   for (const l of upcoming) {
     if (l.missingFields.length) continue
     const v = l.version
     releaseUnaccepted(db, l, t)
     openLateLessons(db, l, t)
-    if (openCount(l) > 0 && l.start - t <= db.settings.alertWindowHours * HOUR && l.ownerAlertedAt == null) {
+    if (
+      openCount(l) > 0 &&
+      l.start - t <= db.settings.alertWindowHours * HOUR &&
+      l.ownerAlertedAt == null
+    ) {
       alertOwner(db, l, t)
       changed = true
     }

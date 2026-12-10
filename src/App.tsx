@@ -30,7 +30,8 @@ function Routed() {
         <Route path="*" element={<Login />} />
       </Routes>
     )
-  const home = user.role === 'owner' ? '/dashboard' : user.hasSetAvailability ? '/awaiting' : '/availability'
+  const home =
+    user.role === 'owner' ? '/dashboard' : user.hasSetAvailability ? '/awaiting' : '/availability'
   return (
     <Routes>
       <Route path="/set-password/:token" element={<SetPassword />} />

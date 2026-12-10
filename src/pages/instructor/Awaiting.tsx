@@ -1,13 +1,30 @@
 // UC-7 Accept Assigned Lesson
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, CalendarDays, Check, CheckCheck, CircleCheck, Inbox, Palmtree, Sun, Users } from 'lucide-react'
+import {
+  ArrowRight,
+  CalendarDays,
+  Check,
+  CheckCheck,
+  CircleCheck,
+  Inbox,
+  Palmtree,
+  Sun,
+  Users,
+} from 'lucide-react'
 import { useMe } from '../../auth'
 import { useStore } from '../../domain/store'
 import { holds, instructorIds, userById } from '../../domain/rules'
 import { declineLesson, acceptAll, acceptLesson } from '../../domain/ops'
 import { DAY, dayKey, fmtDate, fmtDateLong, fmtDateTime, fmtRange } from '../../domain/time'
-import { Alert, Countdown, Empty, LessonRow, useResultToast, revealDetail } from '../../components/ui'
+import {
+  Alert,
+  Countdown,
+  Empty,
+  LessonRow,
+  useResultToast,
+  revealDetail,
+} from '../../components/ui'
 import type { Lesson, Result } from '../../domain/types'
 
 export default function Awaiting() {
@@ -18,13 +35,22 @@ export default function Awaiting() {
   const [sel, setSel] = useState<string | null>(null)
   const [r, setR] = useState<Result | null>(null)
 
-  const myPos = (l: Lesson) => l.positions.find((p) => p.instructorId === me.id && p.state === 'assigned')
+  const myPos = (l: Lesson) =>
+    l.positions.find((p) => p.instructorId === me.id && p.state === 'assigned')
   const awaiting = db.lessons
     .filter((l) => !l.cancelled && myPos(l))
     .sort((a, b) => (myPos(a)!.deadline ?? 0) - (myPos(b)!.deadline ?? 0))
-  const released = db.lessons.filter((l) => l.releases.some((x) => x.instructorId === me.id && now - x.at < 3 * DAY) && l.start > now)
+  const released = db.lessons.filter(
+    (l) =>
+      l.releases.some((x) => x.instructorId === me.id && now - x.at < 3 * DAY) && l.start > now,
+  )
   const next = db.lessons
-    .filter((l) => !l.cancelled && l.start > now && l.positions.some((p) => p.instructorId === me.id && p.state === 'accepted'))
+    .filter(
+      (l) =>
+        !l.cancelled &&
+        l.start > now &&
+        l.positions.some((p) => p.instructorId === me.id && p.state === 'accepted'),
+    )
     .sort((a, b) => a.start - b.start)
     .slice(0, 4)
   const selected = awaiting.find((l) => l.id === sel)
@@ -35,28 +61,55 @@ export default function Awaiting() {
         <div>
           <div className="eyebrow">{fmtDateLong(now)}</div>
           <h1>Hi {me.name.split(' ')[0]}</h1>
-          <p>Accept your assigned lessons at least 24 hours before they start, or they are offered to other instructors.</p>
+          <p>
+            Accept your assigned lessons at least 24 hours before they start, or they are offered to
+            other instructors.
+          </p>
         </div>
         {awaiting.length > 1 && (
-          <button className="btn primary" onClick={async () => (toast(await acceptAll(me.id)), setSel(null))}>
+          <button
+            className="btn primary"
+            onClick={async () => (toast(await acceptAll(me.id)), setSel(null))}
+          >
             <CheckCheck size={16} /> Accept all ({awaiting.length})
           </button>
         )}
       </div>
-      {r && !r.ok && <Alert kind="error">{r.error}{r.code === 'released' && (
+      {r && !r.ok && (
+        <Alert kind="error">
+          {r.error}
+          {r.code === 'released' && (
             <>
               {' '}
               <Link to="/available" className="ico-text">
                 See Available lessons you're free for <ArrowRight size={13} />
               </Link>
             </>
-          )}</Alert>}
+          )}
+        </Alert>
+      )}
       {released.map((l) => (
         <Alert key={l.id} kind="warn">
-          Your {fmtDate(l.start)} {l.type} was {l.releases.find((x) => x.instructorId === me.id)!.reason === 'Not accepted in time' ? 'released because it was not accepted 24 hours ahead' : 'removed from your schedule'}.
+          Your {fmtDate(l.start)} {l.type} was{' '}
+          {l.releases.find((x) => x.instructorId === me.id)!.reason === 'Not accepted in time'
+            ? 'released because it was not accepted 24 hours ahead'
+            : 'removed from your schedule'}
+          .
         </Alert>
       ))}
-      {selected && <div className="row"><button className="btn" onClick={async()=>{toast(await declineLesson(selected.id,me.id));setSel(null)}}>Decline selected assignment</button></div>}
+      {selected && (
+        <div className="row">
+          <button
+            className="btn"
+            onClick={async () => {
+              toast(await declineLesson(selected.id, me.id))
+              setSel(null)
+            }}
+          >
+            Decline selected assignment
+          </button>
+        </div>
+      )}
       <div className="split">
         <div className="card">
           <div className="card-head">
@@ -110,7 +163,12 @@ export default function Awaiting() {
               ) : (
                 <div className="lesson-list">
                   {next.map((l) => (
-                    <LessonRow key={l.id} lesson={l} me={me.id} onClick={() => nav(`/lesson/${l.id}`)} />
+                    <LessonRow
+                      key={l.id}
+                      lesson={l}
+                      me={me.id}
+                      onClick={() => nav(`/lesson/${l.id}`)}
+                    />
                   ))}
                 </div>
               )}
@@ -135,8 +193,16 @@ function AcceptPanel({ lesson, onAccept }: { lesson: Lesson; onAccept: () => voi
   const { db } = useStore()
   const p = lesson.positions.find((x) => x.instructorId === me.id)!
   const others = instructorIds(lesson).filter((id) => id !== me.id)
-  const changes = lesson.changes.filter((c) => c.by === 'FareHarbor' && p.assignedAt != null && c.at > p.assignedAt)
-  const sameDay = db.lessons.filter((l) => !l.cancelled && dayKey(l.start) === dayKey(lesson.start) && l.id !== lesson.id && holds(l, me.id))
+  const changes = lesson.changes.filter(
+    (c) => c.by === 'FareHarbor' && p.assignedAt != null && c.at > p.assignedAt,
+  )
+  const sameDay = db.lessons.filter(
+    (l) =>
+      !l.cancelled &&
+      dayKey(l.start) === dayKey(lesson.start) &&
+      l.id !== lesson.id &&
+      holds(l, me.id),
+  )
   return (
     <div className="card stack">
       <div>
@@ -170,7 +236,9 @@ function AcceptPanel({ lesson, onAccept }: { lesson: Lesson; onAccept: () => voi
         <dd>
           {lesson.clients.map((c, i) => (
             <div key={i} className="client">
-              <span className="initials">{`${c.firstName[0] ?? ''}${c.lastName[0] ?? ''}`.toUpperCase() || '?'}</span>
+              <span className="initials">
+                {`${c.firstName[0] ?? ''}${c.lastName[0] ?? ''}`.toUpperCase() || '?'}
+              </span>
               <span>
                 {c.firstName} {c.lastName}
                 <div className="tiny">
@@ -183,9 +251,21 @@ function AcceptPanel({ lesson, onAccept }: { lesson: Lesson; onAccept: () => voi
         <dt>Customer notes</dt>
         <dd>{lesson.customerNotes || <span className="muted">None</span>}</dd>
         <dt>Other instructor</dt>
-        <dd>{others.length ? others.map((id) => userById(db, id)?.name).join(', ') : <span className="muted">None</span>}</dd>
+        <dd>
+          {others.length ? (
+            others.map((id) => userById(db, id)?.name).join(', ')
+          ) : (
+            <span className="muted">None</span>
+          )}
+        </dd>
         <dt>Your other lessons that day</dt>
-        <dd>{sameDay.length ? sameDay.map((l) => `${fmtRange(l.start, l.end)} ${l.type}`).join(' · ') : <span className="muted">None</span>}</dd>
+        <dd>
+          {sameDay.length ? (
+            sameDay.map((l) => `${fmtRange(l.start, l.end)} ${l.type}`).join(' · ')
+          ) : (
+            <span className="muted">None</span>
+          )}
+        </dd>
       </dl>
       <div className="row">
         <button className="btn primary lg" onClick={onAccept}>
@@ -195,7 +275,10 @@ function AcceptPanel({ lesson, onAccept }: { lesson: Lesson; onAccept: () => voi
           <Users size={16} /> Who's working that day?
         </Link>
       </div>
-      <p className="tiny muted">Assigned lessons can't be declined. If you can't make it, call Justin – he'll record a call-out and find coverage.</p>
+      <p className="tiny muted">
+        Assigned lessons can't be declined. If you can't make it, call Justin – he'll record a
+        call-out and find coverage.
+      </p>
     </div>
   )
 }

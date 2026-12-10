@@ -1,0 +1,7 @@
+node_modules
+dist
+API Keys
+.env*
+BUS4498_Skill_Builder.html
+agent/skills/**/SKILL.md
+supabase/functions/_shared/staffing-skill.*

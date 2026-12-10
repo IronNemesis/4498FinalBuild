@@ -2,12 +2,46 @@
 // UC-16 Cancel or Reschedule Lesson, UC-14 Edit Lesson History, and reviewing an incomplete booking.
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Ban, CalendarClock, CalendarDays, Check, FileText, Hand, History, NotebookPen, Pencil, Plus, Repeat2, UserCog, UserMinus, Users, X } from 'lucide-react'
+import {
+  ArrowLeft,
+  Ban,
+  CalendarClock,
+  CalendarDays,
+  Check,
+  FileText,
+  Hand,
+  History,
+  NotebookPen,
+  Pencil,
+  Plus,
+  Repeat2,
+  UserCog,
+  UserMinus,
+  Users,
+  X,
+} from 'lucide-react'
 import { useMe } from '../../auth'
 import { initials } from '../../components/initials'
 import { useStore } from '../../domain/store'
-import { checkFree, holds, instructorIds, instructors, isOpen, lessonStatus, repeatClientMatches, userById } from '../../domain/rules'
-import { acceptLesson, cancelLesson, editLessonRecord, markReviewed, openToAvailable, removeFromLesson, rescheduleLesson } from '../../domain/ops'
+import {
+  checkFree,
+  holds,
+  instructorIds,
+  instructors,
+  isOpen,
+  lessonStatus,
+  repeatClientMatches,
+  userById,
+} from '../../domain/rules'
+import {
+  acceptLesson,
+  cancelLesson,
+  editLessonRecord,
+  markReviewed,
+  openToAvailable,
+  removeFromLesson,
+  rescheduleLesson,
+} from '../../domain/ops'
 import { dayKey, fmtDate, fmtDateLong, fmtDateTime, fmtRange, toHM } from '../../domain/time'
 import { Alert, Countdown, Modal, StatusBadge, useResultToast } from '../../components/ui'
 import type { Lesson, Result } from '../../domain/types'
@@ -31,9 +65,18 @@ export default function LessonDetails() {
   const myPos = lesson.positions.find((p) => p.instructorId === me.id)
   const canSeeNotes = isOwner || mine || lesson.notes.some((n) => n.authorId === me.id)
   const matches = isOwner ? repeatClientMatches(db, lesson) : []
-  const freeForMe = !isOwner && lesson.positions.some((p) => p.state === 'available') && checkFree(db, me, lesson.start, lesson.end, lesson.id).ok && !mine
+  const freeForMe =
+    !isOwner &&
+    lesson.positions.some((p) => p.state === 'available') &&
+    checkFree(db, me, lesson.start, lesson.end, lesson.id).ok &&
+    !mine
 
-  const kind = lesson.type === 'Group Lesson' ? 'Public group' : lesson.type === 'Kayak Tour' ? 'Tour' : 'Private'
+  const kind =
+    lesson.type === 'Group Lesson'
+      ? 'Public group'
+      : lesson.type === 'Kayak Tour'
+        ? 'Tour'
+        : 'Private'
   const ownerCanChange = isOwner && !past && !lesson.cancelled
 
   return (
@@ -56,16 +99,23 @@ export default function LessonDetails() {
             </p>
           </div>
           <div className="page-actions">
-            {ownerCanChange && lesson.positions.some(isOpen) && lesson.missingFields.length === 0 && (
-              <Link className="btn primary" to={`/assign?lesson=${lesson.id}`}>
-                <UserCog size={16} /> Assign instructor
-              </Link>
-            )}
-            {ownerCanChange && lesson.positions.some((p) => p.state === 'unassigned') && lesson.missingFields.length === 0 && (
-              <button className="btn" onClick={async () => toast(await openToAvailable(lesson.id))}>
-                <Hand size={16} /> Open to Available
-              </button>
-            )}
+            {ownerCanChange &&
+              lesson.positions.some(isOpen) &&
+              lesson.missingFields.length === 0 && (
+                <Link className="btn primary" to={`/assign?lesson=${lesson.id}`}>
+                  <UserCog size={16} /> Assign instructor
+                </Link>
+              )}
+            {ownerCanChange &&
+              lesson.positions.some((p) => p.state === 'unassigned') &&
+              lesson.missingFields.length === 0 && (
+                <button
+                  className="btn"
+                  onClick={async () => toast(await openToAvailable(lesson.id))}
+                >
+                  <Hand size={16} /> Open to Available
+                </button>
+              )}
             {ownerCanChange && (
               <>
                 <button className="btn" onClick={() => setModal('reschedule')}>
@@ -82,7 +132,10 @@ export default function LessonDetails() {
               </button>
             )}
             {!isOwner && myPos?.state === 'assigned' && !lesson.cancelled && (
-              <button className="btn primary" onClick={async () => toast(await acceptLesson(lesson.id, me.id))}>
+              <button
+                className="btn primary"
+                onClick={async () => toast(await acceptLesson(lesson.id, me.id))}
+              >
                 <Check size={16} /> Accept lesson
               </button>
             )}
@@ -105,12 +158,15 @@ export default function LessonDetails() {
 
       {lesson.cancelled && (
         <Alert kind="error">
-          Cancelled {fmtDateTime(lesson.cancelled.at)} by {lesson.cancelled.by}. Reason: {lesson.cancelled.reason}.
+          Cancelled {fmtDateTime(lesson.cancelled.at)} by {lesson.cancelled.by}. Reason:{' '}
+          {lesson.cancelled.reason}.
         </Alert>
       )}
       {lesson.missingFields.length > 0 && (
         <Alert kind="warn">
-          FareHarbor did not provide: {lesson.missingFields.join(', ')}. {isOwner && 'Correct the fields with Demo → FareHarbor → Change booking, then review the lesson.'}
+          FareHarbor did not provide: {lesson.missingFields.join(', ')}.{' '}
+          {isOwner &&
+            'Correct the fields with Demo → FareHarbor → Change booking, then review the lesson.'}
           {isOwner && (
             <div className="mt">
               <button className="btn sm" onClick={async () => toast(await markReviewed(lesson.id))}>
@@ -120,7 +176,11 @@ export default function LessonDetails() {
           )}
         </Alert>
       )}
-      {isOwner && lesson.fareHarborNotUpdated && <Alert kind="error">FareHarbor not updated – make this change in FareHarbor yourself.</Alert>}
+      {isOwner && lesson.fareHarborNotUpdated && (
+        <Alert kind="error">
+          FareHarbor not updated – make this change in FareHarbor yourself.
+        </Alert>
+      )}
 
       <div className="grid grid-2-1">
         <div className="stack">
@@ -129,7 +189,11 @@ export default function LessonDetails() {
               <h2>
                 <FileText size={17} /> Booking
               </h2>
-              {isOwner && <span className="tiny muted">FareHarbor #{lesson.bookingNumber} · via {lesson.source}</span>}
+              {isOwner && (
+                <span className="tiny muted">
+                  FareHarbor #{lesson.bookingNumber} · via {lesson.source}
+                </span>
+              )}
             </div>
             <dl className="kv">
               <dt>Date</dt>
@@ -143,7 +207,9 @@ export default function LessonDetails() {
               <dt>Group size</dt>
               <dd>
                 {lesson.groupSize}
-                {lesson.actualStudents != null && <span className="muted small"> · actual {lesson.actualStudents}</span>}
+                {lesson.actualStudents != null && (
+                  <span className="muted small"> · actual {lesson.actualStudents}</span>
+                )}
               </dd>
               <dt>Meeting location</dt>
               <dd>{lesson.location || NP}</dd>
@@ -152,7 +218,9 @@ export default function LessonDetails() {
                 {lesson.clients.length
                   ? lesson.clients.map((c, i) => (
                       <div key={i} className="client">
-                        <span className="initials">{`${c.firstName[0] ?? ''}${c.lastName[0] ?? ''}`.toUpperCase() || '?'}</span>
+                        <span className="initials">
+                          {`${c.firstName[0] ?? ''}${c.lastName[0] ?? ''}`.toUpperCase() || '?'}
+                        </span>
                         <span>
                           {c.firstName} {c.lastName}
                           <div className="tiny">
@@ -168,11 +236,17 @@ export default function LessonDetails() {
               {isOwner && (
                 <>
                   <dt>Contact</dt>
-                  <dd>{lesson.contact && lesson.contact.name ? `${lesson.contact.name} · ${lesson.contact.phone} · ${lesson.contact.email}` : NP}</dd>
+                  <dd>
+                    {lesson.contact && lesson.contact.name
+                      ? `${lesson.contact.name} · ${lesson.contact.phone} · ${lesson.contact.email}`
+                      : NP}
+                  </dd>
                 </>
               )}
             </dl>
-            {!isOwner && <p className="tiny muted mt">Client contact details are only visible to the owner.</p>}
+            {!isOwner && (
+              <p className="tiny muted mt">Client contact details are only visible to the owner.</p>
+            )}
           </div>
 
           {canSeeNotes && lesson.notes.length > 0 && (
@@ -209,7 +283,9 @@ export default function LessonDetails() {
               <div className="stack-sm">
                 {matches.map((m) => (
                   <div key={m.clientName} className="note">
-                    <b>{m.clientName}</b> – {fmtDate(m.lesson.start)} {m.lesson.type} with {m.instructorIds.map((x) => userById(db, x)?.name).join(' & ') || 'no instructor'}
+                    <b>{m.clientName}</b> – {fmtDate(m.lesson.start)} {m.lesson.type} with{' '}
+                    {m.instructorIds.map((x) => userById(db, x)?.name).join(' & ') ||
+                      'no instructor'}
                     {m.lesson.notes.map((n) => (
                       <div key={n.id} className="quote">
                         “{n.text}” <span className="muted">– {userById(db, n.authorId)?.name}</span>
@@ -240,7 +316,20 @@ export default function LessonDetails() {
                 const u = userById(db, p.instructorId)
                 return (
                   <div key={p.id} className="slot">
-                    {u ? <span className="avatar" style={{ width: 30, height: 30, fontSize: '0.7rem' }}>{initials(u.name)}</span> : <span className="client" style={{ padding: 0 }}><span className="initials" style={{ width: 30, height: 30 }}>{i + 1}</span></span>}
+                    {u ? (
+                      <span
+                        className="avatar"
+                        style={{ width: 30, height: 30, fontSize: '0.7rem' }}
+                      >
+                        {initials(u.name)}
+                      </span>
+                    ) : (
+                      <span className="client" style={{ padding: 0 }}>
+                        <span className="initials" style={{ width: 30, height: 30 }}>
+                          {i + 1}
+                        </span>
+                      </span>
+                    )}
                     <div className="flex-1">
                       <div className="row tight">
                         <span className="name">{u ? u.name : 'Open position'}</span>
@@ -252,13 +341,23 @@ export default function LessonDetails() {
                         </div>
                       )}
                     </div>
-                    <span className={`badge b-${p.state === 'accepted' ? 'Accepted' : p.state === 'assigned' ? 'Assigned' : p.state === 'available' ? 'Available' : 'Unassigned'}`}>
+                    <span
+                      className={`badge b-${p.state === 'accepted' ? 'Accepted' : p.state === 'assigned' ? 'Assigned' : p.state === 'available' ? 'Available' : 'Unassigned'}`}
+                    >
                       <span className="dot" />
                       {p.state[0].toUpperCase() + p.state.slice(1)}
                     </span>
-                    {p.notificationFailed && isOwner && <span className="badge b-red">Notification failed</span>}
+                    {p.notificationFailed && isOwner && (
+                      <span className="badge b-red">Notification failed</span>
+                    )}
                     {ownerCanChange && p.instructorId && (
-                      <button className="btn sm ghost" onClick={async () => toast(await removeFromLesson(lesson.id, p.instructorId!, null))} title="Remove this instructor and open the position to the Available list">
+                      <button
+                        className="btn sm ghost"
+                        onClick={async () =>
+                          toast(await removeFromLesson(lesson.id, p.instructorId!, null))
+                        }
+                        title="Remove this instructor and open the position to the Available list"
+                      >
                         <UserMinus size={14} /> Remove
                       </button>
                     )}
@@ -281,7 +380,8 @@ export default function LessonDetails() {
                 <div className="timeline">
                   {[...lesson.changes].reverse().map((c, i) => (
                     <div key={i}>
-                      <b>{c.field}</b>: {c.old && <s className="muted">{c.old}</s>} {c.old && '→'} {c.new}
+                      <b>{c.field}</b>: {c.old && <s className="muted">{c.old}</s>} {c.old && '→'}{' '}
+                      {c.new}
                       <div className="when">
                         {fmtDateTime(c.at)} · {c.by}
                       </div>
@@ -319,7 +419,9 @@ function RescheduleModal({ lesson, onClose }: { lesson: Lesson; onClose: () => v
   return (
     <Modal title="Reschedule lesson" onClose={onClose}>
       <div className="stack">
-        <p className="small muted">Arrange the new time with the client first. The lesson keeps its length.</p>
+        <p className="small muted">
+          Arrange the new time with the client first. The lesson keeps its length.
+        </p>
         <div className="grid grid-2">
           <label className="field">
             New date
@@ -332,11 +434,14 @@ function RescheduleModal({ lesson, onClose }: { lesson: Lesson; onClose: () => v
         </div>
         {held.length > 0 && (
           <label className="check">
-            <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} /> Keep the same instructor{held.length > 1 ? 's' : ''} (they must re-accept)
+            <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} />{' '}
+            Keep the same instructor{held.length > 1 ? 's' : ''} (they must re-accept)
           </label>
         )}
         <p className="tiny muted">
-          {keep ? 'The system checks they are free at the new time.' : 'Assigned instructors are removed and emailed; the lesson goes back to Unassigned (or Available if it is under 24 hours away).'}
+          {keep
+            ? 'The system checks they are free at the new time.'
+            : 'Assigned instructors are removed and emailed; the lesson goes back to Unassigned (or Available if it is under 24 hours away).'}
         </p>
         {r && !r.ok && <Alert kind="error">{r.error}</Alert>}
         <button className="btn primary" onClick={save}>
@@ -372,9 +477,19 @@ function CancelModal({ lesson, onClose }: { lesson: Lesson; onClose: () => void 
             <option>Other</option>
           </select>
         </label>
-        {reason === 'Other' && <input type="text" placeholder="Reason" value={other} onChange={(e) => setOther(e.target.value)} />}
+        {reason === 'Other' && (
+          <input
+            type="text"
+            placeholder="Reason"
+            value={other}
+            onChange={(e) => setOther(e.target.value)}
+          />
+        )}
         {r && !r.ok && <Alert kind="error">{r.error}</Alert>}
-        <Alert kind="warn">Assigned instructors are removed and emailed, and the booking is marked cancelled in FareHarbor.</Alert>
+        <Alert kind="warn">
+          Assigned instructors are removed and emailed, and the booking is marked cancelled in
+          FareHarbor.
+        </Alert>
         <button className="btn danger" onClick={save}>
           Cancel this lesson
         </button>
@@ -386,13 +501,24 @@ function CancelModal({ lesson, onClose }: { lesson: Lesson; onClose: () => void 
 function EditRecordModal({ lesson, onClose }: { lesson: Lesson; onClose: () => void }) {
   const { db } = useStore()
   const toast = useResultToast()
-  const [ids, setIds] = useState<string[]>(instructorIds(lesson).length ? instructorIds(lesson) : [''])
-  const [actual, setActual] = useState(lesson.actualStudents != null ? String(lesson.actualStudents) : '')
-  const [status, setStatus] = useState<'Completed' | 'Cancelled'>(lesson.cancelled ? 'Cancelled' : 'Completed')
+  const [ids, setIds] = useState<string[]>(
+    instructorIds(lesson).length ? instructorIds(lesson) : [''],
+  )
+  const [actual, setActual] = useState(
+    lesson.actualStudents != null ? String(lesson.actualStudents) : '',
+  )
+  const [status, setStatus] = useState<'Completed' | 'Cancelled'>(
+    lesson.cancelled ? 'Cancelled' : 'Completed',
+  )
   const [note, setNote] = useState('')
   const [r, setR] = useState<Result | null>(null)
   const save = async () => {
-    const res = await editLessonRecord(lesson.id, { instructorIds: ids.filter(Boolean), actualStudents: actual, status, ownerNote: note })
+    const res = await editLessonRecord(lesson.id, {
+      instructorIds: ids.filter(Boolean),
+      actualStudents: actual,
+      status,
+      ownerNote: note,
+    })
     setR(res)
     if (res.ok) {
       toast(res)
@@ -402,12 +528,22 @@ function EditRecordModal({ lesson, onClose }: { lesson: Lesson; onClose: () => v
   return (
     <Modal title="Edit lesson record" onClose={onClose}>
       <div className="stack">
-        <p className="small muted">Correct who taught this lesson and what happened. Every change is recorded with your name, the time, and the previous value.</p>
+        <p className="small muted">
+          Correct who taught this lesson and what happened. Every change is recorded with your name,
+          the time, and the previous value.
+        </p>
         <div className="stack-sm">
-          <div className="field">Instructor(s) of record <span className="hint">Choose a substitute if someone else taught</span></div>
+          <div className="field">
+            Instructor(s) of record{' '}
+            <span className="hint">Choose a substitute if someone else taught</span>
+          </div>
           {ids.map((v, i) => (
             <div key={i} className="row">
-              <select value={v} onChange={(e) => setIds(ids.map((x, j) => (j === i ? e.target.value : x)))} style={{ flex: 1 }}>
+              <select
+                value={v}
+                onChange={(e) => setIds(ids.map((x, j) => (j === i ? e.target.value : x)))}
+                style={{ flex: 1 }}
+              >
                 <option value="">None</option>
                 {instructors(db).map((u) => (
                   <option key={u.id} value={u.id}>
@@ -416,24 +552,40 @@ function EditRecordModal({ lesson, onClose }: { lesson: Lesson; onClose: () => v
                 ))}
               </select>
               {ids.length > 1 && (
-                <button className="icon-btn" onClick={() => setIds(ids.filter((_, j) => j !== i))} aria-label="Remove instructor">
+                <button
+                  className="icon-btn"
+                  onClick={() => setIds(ids.filter((_, j) => j !== i))}
+                  aria-label="Remove instructor"
+                >
                   <X size={15} />
                 </button>
               )}
             </div>
           ))}
-          <button className="btn sm" style={{ alignSelf: 'flex-start' }} onClick={() => setIds([...ids, ''])}>
+          <button
+            className="btn sm"
+            style={{ alignSelf: 'flex-start' }}
+            onClick={() => setIds([...ids, ''])}
+          >
             <Plus size={14} /> Add instructor
           </button>
         </div>
         <div className="grid grid-2">
           <label className="field">
             Actual students
-            <input type="number" min={0} value={actual} onChange={(e) => setActual(e.target.value)} />
+            <input
+              type="number"
+              min={0}
+              value={actual}
+              onChange={(e) => setActual(e.target.value)}
+            />
           </label>
           <label className="field">
             Status
-            <select value={status} onChange={(e) => setStatus(e.target.value as 'Completed' | 'Cancelled')}>
+            <select
+              value={status}
+              onChange={(e) => setStatus(e.target.value as 'Completed' | 'Cancelled')}
+            >
               <option>Completed</option>
               <option>Cancelled</option>
             </select>

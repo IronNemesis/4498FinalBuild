@@ -55,24 +55,40 @@ export function calledOutOn(db: DB, userId: string, ts: number): boolean {
   return db.callOuts.some((c) => c.instructorId === userId && c.dates.includes(k))
 }
 
-export function overlappingLesson(db: DB, userId: string, start: number, end: number, excludeId?: string) {
+export function overlappingLesson(
+  db: DB,
+  userId: string,
+  start: number,
+  end: number,
+  excludeId?: string,
+) {
   return db.lessons.find(
-    (l) => l.id !== excludeId && !l.cancelled && holds(l, userId) && overlaps(start, end, l.start, l.end),
+    (l) =>
+      l.id !== excludeId &&
+      !l.cancelled &&
+      holds(l, userId) &&
+      overlaps(start, end, l.start, l.end),
   )
 }
 
-export type FreeCheck =
-  | { ok: true }
-  | { ok: false; reason: string; conflict?: Lesson }
+export type FreeCheck = { ok: true } | { ok: false; reason: string; conflict?: Lesson }
 
 /** Is the instructor free for this time: active, inside weekly availability, not called out, no overlapping lesson. */
-export function checkFree(db: DB, user: User, start: number, end: number, excludeId?: string): FreeCheck {
+export function checkFree(
+  db: DB,
+  user: User,
+  start: number,
+  end: number,
+  excludeId?: string,
+): FreeCheck {
   if (!user.active) return { ok: false, reason: `${user.name}'s account is inactive.` }
-  if (calledOutOn(db, user.id, start)) return { ok: false, reason: `${user.name} has called out sick that day.` }
+  if (calledOutOn(db, user.id, start))
+    return { ok: false, reason: `${user.name} has called out sick that day.` }
   if (!withinAvailability(user, start, end))
     return { ok: false, reason: `The lesson is outside ${user.name}'s weekly availability.` }
   const c = overlappingLesson(db, user.id, start, end, excludeId)
-  if (c) return { ok: false, reason: `${user.name} already has an overlapping lesson.`, conflict: c }
+  if (c)
+    return { ok: false, reason: `${user.name} already has an overlapping lesson.`, conflict: c }
   return { ok: true }
 }
 
@@ -89,8 +105,9 @@ export function freeInstructorsFor(db: DB, lesson: Lesson): User[] {
 
 export function lessonsOnDay(db: DB, userId: string, ts: number, excludeId?: string): number {
   const k = dayKey(ts)
-  return db.lessons.filter((l) => l.id !== excludeId && !l.cancelled && holds(l, userId) && dayKey(l.start) === k)
-    .length
+  return db.lessons.filter(
+    (l) => l.id !== excludeId && !l.cancelled && holds(l, userId) && dayKey(l.start) === k,
+  ).length
 }
 
 export function lessonsInWeek(db: DB, userId: string, ts: number): number {
@@ -106,13 +123,21 @@ export function preferenceMismatches(db: DB, user: User, lesson: Lesson): string
   const prefs = user.preferences
   const groups = new Set(lesson.clients.filter((c) => c.age != null).map((c) => ageGroupOf(c.age!)))
   const badGroups = [...groups].filter((g) => !prefs.ageGroups.includes(g))
-  if (badGroups.length) notes.push(`Age group: prefers ${prefs.ageGroups.join(', ') || 'none'}; lesson has ${badGroups.join(', ')}`)
+  if (badGroups.length)
+    notes.push(
+      `Age group: prefers ${prefs.ageGroups.join(', ') || 'none'}; lesson has ${badGroups.join(', ')}`,
+    )
   const skills = new Set(lesson.clients.map((c) => c.skillLevel).filter(Boolean))
   const badSkills = [...skills].filter((s) => !prefs.skillLevels.includes(s!))
-  if (badSkills.length) notes.push(`Skill level: prefers ${prefs.skillLevels.join(', ') || 'none'}; lesson has ${badSkills.join(', ')}`)
+  if (badSkills.length)
+    notes.push(
+      `Skill level: prefers ${prefs.skillLevels.join(', ') || 'none'}; lesson has ${badSkills.join(', ')}`,
+    )
   const sameDay = lessonsOnDay(db, user.id, lesson.start, lesson.id)
   if (sameDay + 1 > prefs.maxLessonsPerDay)
-    notes.push(`Most lessons per day: ${prefs.maxLessonsPerDay}; this would be lesson ${sameDay + 1} that day`)
+    notes.push(
+      `Most lessons per day: ${prefs.maxLessonsPerDay}; this would be lesson ${sameDay + 1} that day`,
+    )
   return notes
 }
 
@@ -124,7 +149,11 @@ export interface Suggestion {
 }
 
 /** UC-1 step 5 / UC-4 step 6: free instructors, repeat client's previous instructor first, then lightest week. */
-export function suggestInstructors(db: DB, lesson: Lesson, previousIds: string[] = []): Suggestion[] {
+export function suggestInstructors(
+  db: DB,
+  lesson: Lesson,
+  previousIds: string[] = [],
+): Suggestion[] {
   return freeInstructorsFor(db, lesson)
     .map((user) => ({
       user,
@@ -162,7 +191,12 @@ export function repeatClientMatches(db: DB, lesson: Lesson): RepeatMatch[] {
           l.clients.some((pc) => `${pc.firstName} ${pc.lastName}`.trim().toLowerCase() === key),
       )
       .sort((a, b) => b.start - a.start)
-    if (past[0]) out.push({ clientName: `${c.firstName} ${c.lastName}`, lesson: past[0], instructorIds: instructorIds(past[0]) })
+    if (past[0])
+      out.push({
+        clientName: `${c.firstName} ${c.lastName}`,
+        lesson: past[0],
+        instructorIds: instructorIds(past[0]),
+      })
   }
   return out
 }
@@ -188,4 +222,7 @@ export function acceptanceDeadline(start: number, now: number): number {
 }
 
 export const clientNames = (l: Lesson) =>
-  l.clients.map((c) => `${c.firstName} ${c.lastName}`.trim()).filter(Boolean).join(', ') || 'Not provided'
+  l.clients
+    .map((c) => `${c.firstName} ${c.lastName}`.trim())
+    .filter(Boolean)
+    .join(', ') || 'Not provided'

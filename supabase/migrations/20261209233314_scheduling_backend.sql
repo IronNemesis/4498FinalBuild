@@ -55,3 +55,16 @@ create table public.ccss_jobs(id text primary key, created_at timestamptz not nu
 alter table public.ccss_jobs enable row level security;
 revoke all on public.ccss_jobs from anon,authenticated;
 grant all on public.ccss_jobs to service_role;
+
+alter table public.ccss_messages add column approved_at timestamptz;
+create function public.ccss_claim_message(message_id uuid, approver uuid, new_text text) returns boolean
+language plpgsql security invoker set search_path='' as $$ declare claimed integer; begin
+ perform pg_advisory_xact_lock(4499);
+ if (select count(*) from public.ccss_messages where approved_at>now()-interval '1 minute' and status in ('sending','sent','unknown'))>=3
+ or (select count(*) from public.ccss_messages where approved_at>now()-interval '1 day' and status in ('sending','sent','unknown'))>=10
+ then raise exception 'GroupMe demo limit reached (3/minute, 10/day).'; end if;
+ update public.ccss_messages set status='sending',text=new_text,approved_by=approver,approved_at=now() where id=message_id and status='draft';
+ get diagnostics claimed=row_count; return claimed=1;
+end $$;
+revoke all on function public.ccss_claim_message(uuid,uuid,text) from public,anon,authenticated;
+grant execute on function public.ccss_claim_message(uuid,uuid,text) to service_role;

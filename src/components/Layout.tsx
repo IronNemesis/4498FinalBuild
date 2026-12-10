@@ -47,27 +47,100 @@ export default function Layout() {
 
   let items: NavItem[]
   if (me.role === 'owner') {
-    const needs = db.lessons.filter((l) => isUpcoming(l, now) && openCount(l) > 0 && l.missingFields.length === 0)
-    const alerts = needs.filter((l) => l.start - now <= db.settings.alertWindowHours * 3_600_000).length
-    const unassigned = db.lessons.filter((l) => isUpcoming(l, now) && l.missingFields.length === 0 && l.positions.some((p) => p.state === 'unassigned')).length
+    const needs = db.lessons.filter(
+      (l) => isUpcoming(l, now) && openCount(l) > 0 && l.missingFields.length === 0,
+    )
+    const alerts = needs.filter(
+      (l) => l.start - now <= db.settings.alertWindowHours * 3_600_000,
+    ).length
+    const unassigned = db.lessons.filter(
+      (l) =>
+        isUpcoming(l, now) &&
+        l.missingFields.length === 0 &&
+        l.positions.some((p) => p.state === 'unassigned'),
+    ).length
     items = [
-      { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, count: alerts, mobile: true, section: 'Overview' },
+      {
+        to: '/dashboard',
+        label: 'Dashboard',
+        icon: LayoutDashboard,
+        count: alerts,
+        mobile: true,
+        section: 'Overview',
+      },
       { to: '/calendar', label: 'Calendar', icon: CalendarDays, mobile: true, section: 'Overview' },
-      { to: '/agent', label: 'Scheduling agent', icon: BrainCircuit, mobile: true, section: 'Staffing' },
-      { to: '/assign', label: 'Assign lessons', short: 'Assign', icon: UserCog, count: unassigned, mobile: true, section: 'Staffing' },
+      {
+        to: '/agent',
+        label: 'Scheduling agent',
+        icon: BrainCircuit,
+        mobile: true,
+        section: 'Staffing',
+      },
+      {
+        to: '/assign',
+        label: 'Assign lessons',
+        short: 'Assign',
+        icon: UserCog,
+        count: unassigned,
+        mobile: true,
+        section: 'Staffing',
+      },
       { to: '/callout', label: 'Call-outs', icon: UserMinus, mobile: true, section: 'Staffing' },
       { to: '/instructors', label: 'Instructors', icon: Users, mobile: true, section: 'Staffing' },
       { to: '/history', label: 'Lesson history', icon: BookOpen, section: 'Records' },
     ]
   } else {
-    const awaiting = db.lessons.filter((l) => !l.cancelled && l.positions.some((p) => p.instructorId === me.id && p.state === 'assigned')).length
-    const available = db.lessons.filter((l) => isUpcoming(l, now) && l.positions.some((p) => p.state === 'available') && freeInstructorsFor(db, l).some((u) => u.id === me.id)).length
+    const awaiting = db.lessons.filter(
+      (l) =>
+        !l.cancelled && l.positions.some((p) => p.instructorId === me.id && p.state === 'assigned'),
+    ).length
+    const available = db.lessons.filter(
+      (l) =>
+        isUpcoming(l, now) &&
+        l.positions.some((p) => p.state === 'available') &&
+        freeInstructorsFor(db, l).some((u) => u.id === me.id),
+    ).length
     items = [
-      { to: '/awaiting', label: 'Awaiting acceptance', short: 'Accept', icon: Inbox, count: awaiting, mobile: true, section: 'My lessons' },
-      { to: '/available', label: 'Available lessons', short: 'Open', icon: Hand, count: available, mobile: true, section: 'My lessons' },
-      { to: '/day', label: 'My day', short: 'Today', icon: Today, mobile: true, section: 'My lessons' },
-      { to: '/calendar', label: 'Calendar', icon: CalendarRange, mobile: true, section: 'Schedule' },
-      { to: '/availability', label: 'Availability', icon: Clock, mobile: true, section: 'Schedule' },
+      {
+        to: '/awaiting',
+        label: 'Awaiting acceptance',
+        short: 'Accept',
+        icon: Inbox,
+        count: awaiting,
+        mobile: true,
+        section: 'My lessons',
+      },
+      {
+        to: '/available',
+        label: 'Available lessons',
+        short: 'Open',
+        icon: Hand,
+        count: available,
+        mobile: true,
+        section: 'My lessons',
+      },
+      {
+        to: '/day',
+        label: 'My day',
+        short: 'Today',
+        icon: Today,
+        mobile: true,
+        section: 'My lessons',
+      },
+      {
+        to: '/calendar',
+        label: 'Calendar',
+        icon: CalendarRange,
+        mobile: true,
+        section: 'Schedule',
+      },
+      {
+        to: '/availability',
+        label: 'Availability',
+        icon: Clock,
+        mobile: true,
+        section: 'Schedule',
+      },
       { to: '/notes', label: 'Lesson notes', icon: NotebookPen, section: 'Records' },
       { to: '/history', label: 'Lesson history', icon: BookOpen, section: 'Records' },
     ]
@@ -78,7 +151,9 @@ export default function Layout() {
   const overflow = items.filter((i) => !tabs.includes(i))
   const loc = useLocation()
   const [moreOpen, setMoreOpen] = useState(false)
-  const inOverflow = overflow.some((i) => loc.pathname === i.to || loc.pathname.startsWith(i.to + '/'))
+  const inOverflow = overflow.some(
+    (i) => loc.pathname === i.to || loc.pathname.startsWith(i.to + '/'),
+  )
   const overflowCount = overflow.reduce((n, i) => n + (i.count ?? 0), 0)
   const role = me.role === 'owner' ? 'Owner' : 'Instructor'
   const offset = db.demo.clockOffset
@@ -127,9 +202,12 @@ export default function Layout() {
             <Logo />
             <span className="brand-text">CC Surf</span>
           </NavLink>
-          <span className="pill demo" title="Simulated clock – change it in the Demo panel">
+          <span
+            className="pill demo"
+            title={offset ? 'Simulated clock – change it in the Demo panel' : 'America/Los_Angeles'}
+          >
             <FlaskConical size={14} />
-            <span className="hide-sm">Demo time</span>
+            <span className="hide-sm">{offset ? 'Demo time' : 'School time'}</span>
             <b>{fmtDateTime(now)}</b>
             {offset !== 0 && <span className="hide-sm">· +{fmtDuration(offset)}</span>}
           </span>
@@ -147,12 +225,21 @@ export default function Layout() {
           )}
           <div className="spacer" />
           <ThemeToggle />
-          <button className="icon-btn hide-lg" onClick={() => signOut()} aria-label="Sign out" title="Sign out">
+          <button
+            className="icon-btn hide-lg"
+            onClick={() => signOut()}
+            aria-label="Sign out"
+            title="Sign out"
+          >
             <LogOut size={16} />
           </button>
         </header>
         <main className="content">
-          {backendError && <div className="alert error" role="alert">{backendError}</div>}
+          {backendError && (
+            <div className="alert error" role="alert">
+              {backendError}
+            </div>
+          )}
           <Outlet />
         </main>
       </div>
@@ -165,7 +252,13 @@ export default function Layout() {
             {!!i.count && <span className="navcount">{i.count}</span>}
           </NavLink>
         ))}
-        <button type="button" className={inOverflow || moreOpen ? 'active' : ''} onClick={() => setMoreOpen((o) => !o)} aria-expanded={moreOpen} aria-haspopup="menu">
+        <button
+          type="button"
+          className={inOverflow || moreOpen ? 'active' : ''}
+          onClick={() => setMoreOpen((o) => !o)}
+          aria-expanded={moreOpen}
+          aria-haspopup="menu"
+        >
           <Menu size={20} />
           More
           {overflowCount > 0 && <span className="navcount">{overflowCount}</span>}
@@ -181,12 +274,22 @@ export default function Layout() {
                 <b>{me.name}</b>
                 <div className="tiny muted">{role}</div>
               </div>
-              <button className="icon-btn" onClick={() => setMoreOpen(false)} aria-label="Close menu">
+              <button
+                className="icon-btn"
+                onClick={() => setMoreOpen(false)}
+                aria-label="Close menu"
+              >
                 <X size={18} />
               </button>
             </div>
             {overflow.map((i) => (
-              <NavLink key={i.to} to={i.to} role="menuitem" className="sheet-item" onClick={() => setMoreOpen(false)}>
+              <NavLink
+                key={i.to}
+                to={i.to}
+                role="menuitem"
+                className="sheet-item"
+                onClick={() => setMoreOpen(false)}
+              >
                 <i.icon size={19} />
                 {i.label}
                 {!!i.count && <span className="navcount">{i.count}</span>}
