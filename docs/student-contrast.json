@@ -1,0 +1,226 @@
+{
+  "testedAt": "2026-12-11T21:57:48.686Z",
+  "method": "Actual live runs for beginner child and intermediate adult at the same beach and lesson window. Separate fresh workspaces; live forecasts were fetched for each and can vary. This illustrates adaptation, not a controlled accuracy benchmark.",
+  "child": {
+    "runId": "01ad03d8-f148-4ad3-9f7d-db837aa59f19",
+    "conditions": {
+      "end": 1797274800000,
+      "start": 1797267600000,
+      "status": "ok",
+      "gustKmh": [
+        12.2,
+        14
+      ],
+      "samples": 2,
+      "sources": [
+        {
+          "url": "https://marine-api.open-meteo.com/v1/marine?latitude=35.14&longitude=-120.65&timeformat=unixtime&forecast_days=7&hourly=wave_height,wave_period,wave_direction",
+          "kind": "marine",
+          "note": "2 hourly sample(s) cover the lesson window.",
+          "status": "ok"
+        },
+        {
+          "url": "https://api.open-meteo.com/v1/forecast?latitude=35.14&longitude=-120.65&timeformat=unixtime&forecast_days=7&hourly=temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation_probability&wind_speed_unit=kmh&temperature_unit=celsius",
+          "kind": "weather",
+          "note": "2 hourly sample(s) cover the lesson window.",
+          "status": "ok"
+        }
+      ],
+      "windKmh": [
+        5.6,
+        6.9
+      ],
+      "location": {
+        "name": "Pismo Beach",
+        "latitude": 35.14,
+        "longitude": -120.65
+      },
+      "provider": "Open-Meteo",
+      "queriedAt": "2026-12-11T21:54:01.875Z",
+      "limitations": [
+        "reviewExpiresAt is the freshness deadline for approving this proposal, not the end of the forecast horizon. The start/end fields describe the future lesson window.",
+        "Regional model forecasts are not measurements of breaking surf at the teaching spot.",
+        "No tide, rip-current, beach-hazard, water-quality or water-temperature assessment is included. The manager confirms local conditions and any change to the lesson."
+      ],
+      "waveHeightM": [
+        1.24,
+        1.24
+      ],
+      "wavePeriodS": [
+        10.8,
+        10.9
+      ],
+      "schemaVersion": 2,
+      "airTemperatureC": [
+        13,
+        15.5
+      ],
+      "reviewExpiresAt": "2026-12-12T00:54:01.875Z",
+      "waveDirectionDeg": [
+        296,
+        296
+      ],
+      "windDirectionDeg": [
+        15,
+        39
+      ],
+      "precipitationProbabilityPct": [
+        0,
+        0
+      ]
+    },
+    "proposal": {
+      "summary": "Recommend Ella Chen for the 9:00-11:00 AM private beginner lesson at Pismo Beach Pier. Ella has no preference mismatch and the lightest recent workload among eligible candidates. Marcus Webb is a close alternative. Manager approval is required, and local conditions remain unverified.",
+      "question": "Does the student have any swimming comfort, medical, or other concerns the instructor should know before the lesson?",
+      "readiness": {
+        "alternative": {
+          "reason": "Marcus Webb also has no preference mismatch, no recorded past clients, and 0 recent lessons, so he is a viable backup if Ella is unavailable.",
+          "instructorId": "marcus"
+        },
+        "preparation": [
+          "Introduce the board on sand first and explain basic safety and etiquette in simple terms.",
+          "Use short sets with rest breaks.",
+          "Confirm the student's swimming comfort and any medical notes before the lesson."
+        ],
+        "studentFocus": "For an 11-year-old first-time surfer, focus on water comfort, basic paddling, and standing on the board on sand first. Use short, simple, fun drills with frequent encouragement.",
+        "managerChecks": [
+          "Check local conditions at the teaching spot, including surf, tide, rip currents, and water temperature, since these were not supplied.",
+          "Confirm Ella Chen's availability and approve the assignment; no messages have been sent.",
+          "Verify the first-time student's booking details and experience level."
+        ],
+        "conditionsImpact": "Model waves are 1.24 m offshore with 10.8-10.9 s periods from 296 degrees, not measured breaking surf at the spot. Air temperature is 13-15.5°C, wind 5.6-6.9 km/h, gusts 12.2-14 km/h, and precipitation probability 0%. Tide, rip-current, and water-temperature data are unavailable.",
+        "conditionsActions": [
+          {
+            "action": "Plan dry warmth breaks and bring towels and layers so the student can warm up between water drills.",
+            "evidence": "Air temperature 13-15.5°C across the two hourly samples in the lesson window."
+          },
+          {
+            "action": "Keep drills short and in a shallow area the manager has assessed; shorten sets if gusts increase.",
+            "evidence": "Wind 5.6-6.9 km/h with gusts 12.2-14 km/h; water temperature and tide data are unavailable."
+          }
+        ]
+      },
+      "memoryUsed": [],
+      "needsReview": true,
+      "recommendations": [
+        {
+          "reason": "Ella Chen matches the 11-year-old beginner with no preference mismatch, no recorded past clients, 0 lessons in the last 30 days, and 0 lessons today among eligible candidates.",
+          "tradeoff": "Ella has no recorded history with this student; her light workload reflects current availability, not a teaching qualification.",
+          "positionId": "pru",
+          "instructorId": "ella"
+        }
+      ]
+    }
+  },
+  "adult": {
+    "runId": "c3b04e4e-05a6-459e-a477-8944fa835b12",
+    "conditions": {
+      "end": 1797274800000,
+      "start": 1797267600000,
+      "status": "ok",
+      "gustKmh": [
+        12.2,
+        14
+      ],
+      "samples": 2,
+      "sources": [
+        {
+          "url": "https://marine-api.open-meteo.com/v1/marine?latitude=35.14&longitude=-120.65&timeformat=unixtime&forecast_days=7&hourly=wave_height,wave_period,wave_direction",
+          "kind": "marine",
+          "note": "2 hourly sample(s) cover the lesson window.",
+          "status": "ok"
+        },
+        {
+          "url": "https://api.open-meteo.com/v1/forecast?latitude=35.14&longitude=-120.65&timeformat=unixtime&forecast_days=7&hourly=temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation_probability&wind_speed_unit=kmh&temperature_unit=celsius",
+          "kind": "weather",
+          "note": "2 hourly sample(s) cover the lesson window.",
+          "status": "ok"
+        }
+      ],
+      "windKmh": [
+        5.6,
+        6.9
+      ],
+      "location": {
+        "name": "Pismo Beach",
+        "latitude": 35.14,
+        "longitude": -120.65
+      },
+      "provider": "Open-Meteo",
+      "queriedAt": "2026-12-11T21:57:37.485Z",
+      "limitations": [
+        "reviewExpiresAt is the freshness deadline for approving this proposal, not the end of the forecast horizon. The start/end fields describe the future lesson window.",
+        "Regional model forecasts are not measurements of breaking surf at the teaching spot.",
+        "No tide, rip-current, beach-hazard, water-quality or water-temperature assessment is included. The manager confirms local conditions and any change to the lesson."
+      ],
+      "waveHeightM": [
+        1.24,
+        1.24
+      ],
+      "wavePeriodS": [
+        10.8,
+        10.9
+      ],
+      "schemaVersion": 2,
+      "airTemperatureC": [
+        13,
+        15.5
+      ],
+      "reviewExpiresAt": "2026-12-12T00:57:37.485Z",
+      "waveDirectionDeg": [
+        296,
+        296
+      ],
+      "windDirectionDeg": [
+        15,
+        39
+      ],
+      "precipitationProbabilityPct": [
+        0,
+        0
+      ]
+    },
+    "proposal": {
+      "summary": "Recommend Jordan Reyes for the single private intermediate adult lesson at Pismo Beach on Dec 14. Jordan's preferences match and workload is zero. Forecast shows cool air, light wind, and modelled regional waves, which call for warmth breaks and local assessment. Manager approval required.",
+      "question": null,
+      "readiness": {
+        "alternative": {
+          "reason": "Ella Chen also lists Intermediate and Adults (18+) with zero lessons today and in the past 30 days. Her availability is equal to Jordan's, so Jordan is preferred only on the basis of the tie-breaking criteria in the lesson data.",
+          "instructorId": "ella"
+        },
+        "preparation": [
+          "Confirm the student's recent surfing experience and any injuries or health concerns before the lesson.",
+          "Agree on a clear signal for pausing and a stopping point with the student.",
+          "Bring a dry layer and water for the student during rest breaks."
+        ],
+        "studentFocus": "Intermediate adult returning after a break: review fundamentals such as paddling and pop-up, then progress to turns and wave selection at a pace the student sets.",
+        "managerChecks": [
+          "Assess local conditions at the Pismo Beach Pier south-side spot on the day, including shore break, currents, tide, and water temperature, which the forecast does not cover.",
+          "Confirm Jordan Reyes accepts the assignment and that the booking is still active.",
+          "Note that this forecast was refreshed Dec 11 at 21:57 UTC and the approval window expires Dec 12 at 00:57 UTC; refresh it before approving."
+        ],
+        "conditionsImpact": "Air temperature is 13.0 to 15.5 °C and wind is 5.6 to 6.9 km/h with gusts of 12.2 to 14 km/h; precipitation probability is 0%. Modelled regional waves are 1.24 m at 10.8 to 10.9 s from 296°. These are offshore model values, not measured shore-break height at the teaching spot. No tide, rip-current, or water-temperature data was supplied.",
+        "conditionsActions": [
+          {
+            "action": "Plan warmth and rest breaks between water sets, and bring extra layers for the student to change into after the session.",
+            "evidence": "Air temperature 13.0 to 15.5 °C, with gusts up to 14 km/h."
+          },
+          {
+            "action": "Before entering the water, the manager must assess the actual teaching spot for shore break and currents; this forecast does not establish that conditions are suitable.",
+            "evidence": "Modelled regional wave height 1.24 m, period 10.8 to 10.9 s, direction 296°; tide and local shore-break data unavailable."
+          }
+        ]
+      },
+      "memoryUsed": [],
+      "needsReview": true,
+      "recommendations": [
+        {
+          "reason": "Jordan Reyes lists Intermediate and Adults (18+) as preferences, matching this 30-year-old intermediate private lesson. Jordan has no lessons today and none in the past 30 days.",
+          "tradeoff": "Jordan has no recent history with this client, so continuity is absent. Skill-focused feedback will need to be established early in the lesson.",
+          "positionId": "pru",
+          "instructorId": "jordan"
+        }
+      ]
+    }
+  }
+}

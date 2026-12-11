@@ -8,7 +8,7 @@ const env = Object.fromEntries(
 )
 export const url = env.VITE_SUPABASE_URL,
   key = env.VITE_SUPABASE_KEY
-export async function signIn(name = 'justin') {
+export async function signIn(name = 'justin', workspace = 'practice') {
   const res = await fetch(url + '/auth/v1/token?grant_type=password', {
     method: 'POST',
     headers: { apikey: key, 'Content-Type': 'application/json' },
@@ -24,7 +24,7 @@ export async function signIn(name = 'justin') {
         Authorization: 'Bearer ' + session.access_token,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ action, args }),
+      body: JSON.stringify({ action, args, workspace }),
     })
     const data = await r.json()
     if (!r.ok || data.error) throw new Error(data.error || `HTTP ${r.status}`)

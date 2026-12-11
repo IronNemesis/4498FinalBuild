@@ -1,5 +1,5 @@
 {
-  "dateRule": "days is relative to the app demo clock in America/Los_Angeles; unique booking numbers/location suffixes isolate each load",
+  "dateRule": "Practice-only fixtures; days relative to the app clock in America/Los_Angeles. Unfinished cases are reused; fresh fixtures use a genuinely free slot. Presentation is isolated.",
   "cases": [
     {
       "id": "N1",

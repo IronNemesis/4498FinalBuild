@@ -1,0 +1,14 @@
+{
+  "testedAt": "2026-12-11T21:57:51.145Z",
+  "workspace": "eval-qa-mxjj19r5",
+  "checks": {
+    "automaticPreparation": true,
+    "humanCheckpoint": true,
+    "presentationIsolation": true,
+    "studentContrast": true,
+    "staleMessageBlocked": true,
+    "memoryDeduplication": true,
+    "newSessionMemory": true
+  },
+  "externalMessagesSent": 0
+}

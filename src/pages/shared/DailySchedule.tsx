@@ -14,7 +14,7 @@ export default function DailySchedule() {
   const { db, now } = useStore()
   const nav = useNavigate()
   const { date = dayKey(now) } = useParams()
-  const [onlyMine, setOnlyMine] = useState(false)
+  const [onlyMine, setOnlyMine] = useState(me.role === 'instructor')
   const day = fromDayKey(date)
 
   const all = db.lessons.filter((l) => dayKey(l.start) === date).sort((a, b) => a.start - b.start)

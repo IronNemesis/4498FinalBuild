@@ -2,6 +2,16 @@ import type { DB } from './types'
 const url = import.meta.env.VITE_SUPABASE_URL as string
 const key = import.meta.env.VITE_SUPABASE_KEY as string
 const SESSION = 'ccss-backend-session'
+const WORKSPACE = 'ccss-workspace'
+const requestedWorkspace = new URLSearchParams(window.location.search).get('workspace')
+if (requestedWorkspace && ['presentation', 'practice', 'demo'].includes(requestedWorkspace))
+  sessionStorage.setItem(WORKSPACE, requestedWorkspace)
+export const currentWorkspace = () => sessionStorage.getItem(WORKSPACE) || 'presentation'
+export function switchWorkspace(workspace: string) {
+  const url = new URL(window.location.href)
+  url.searchParams.set('workspace', workspace)
+  window.location.assign(url.toString())
+}
 type Session = { access_token: string; refresh_token: string; expires_at: number }
 export function clearSession() {
   sessionStorage.removeItem(SESSION)
@@ -32,6 +42,7 @@ export type ApiResponse = {
   result?: unknown
   agent?: unknown
   error?: string
+  workspace?: string
 }
 export async function request(action: string, args: unknown[] = []): Promise<ApiResponse> {
   let session = backendSession()
@@ -57,7 +68,7 @@ export async function request(action: string, args: unknown[] = []): Promise<Api
       Authorization: `Bearer ${session!.access_token}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ action, args }),
+    body: JSON.stringify({ action, args, workspace: currentWorkspace() }),
   })
   const data = await response.json()
   if (!response.ok || data.error)
@@ -69,7 +80,7 @@ export async function publicRequest(action: string, args: unknown[] = []): Promi
   const response = await fetch(`${url}/functions/v1/scheduling-api`, {
     method: 'POST',
     headers: { apikey: key, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ action, args }),
+    body: JSON.stringify({ action, args, workspace: currentWorkspace() }),
   })
   const data = await response.json()
   if (!response.ok || data.error) throw new Error(data.error || 'Request failed.')

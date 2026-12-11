@@ -76,3 +76,19 @@ export function validateProposal(db: DB, lesson: Lesson, proposal: Proposal) {
   }
   return proposal
 }
+
+/** Transport keys make multiple recommendations for one position impossible in the response schema. */
+export function normalizeProposal(value: unknown): Proposal {
+  if (!value || typeof value !== 'object') throw new Error('Invalid proposal.')
+  const input = value as Record<string, unknown>
+  if (
+    !input.recommendations ||
+    typeof input.recommendations !== 'object' ||
+    Array.isArray(input.recommendations)
+  )
+    throw new Error('Invalid staffing choices.')
+  const recommendations = Object.entries(input.recommendations).flatMap(([positionId, choice]) =>
+    choice === null ? [] : [{ ...(choice as Record<string, unknown>), positionId }],
+  )
+  return { ...input, recommendations } as Proposal
+}

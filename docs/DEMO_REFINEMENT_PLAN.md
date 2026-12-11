@@ -1,4 +1,11 @@
-# December 11 review and proposed next steps
+# December 11 redesign status
+
+The review inbox, automatic preparation queue, beach-specific weather/marine lookups, structured student-specific lesson briefs, explicit forecast-to-preparation adjustments, optional reviewed assignment-and-notification, message batch approval, stale-source protection and separate Presentation/Practice workspaces have been implemented. Earlier rehearsal records are preserved read only. See HANDOFF.md for the current interface and grading steps.
+
+Remaining human presentation preparation: measure a real manual baseline, rehearse with both partners, obtain an outside-team handoff test and record a genuine backup. Real FareHarbor intake and private GroupMe DMs remain future integrations. No new outbound messages were sent during the redesign verification.
+
+The design rationale and original findings follow as historical context.
+
 
 ## Verified state and targeted repairs
 
@@ -6,7 +13,7 @@ At review, the shared dataset contained 83 lessons: 32 seed records and 51 synth
 
 Repairs: readable lesson choices show date/time, lesson type, student/headcount, clean location and practice case. Deliberate missing-field exercises appear separately from normal dashboard problems. New seeds no longer create an incomplete placeholder. Reopening an unfinished case reuses it. Memory saves deduplicate normalized text; five identical historical rows were archived, leaving one active preference. Existing lessons and delivery evidence were preserved; no reset or outbound message was performed during this review.
 
-## Recommended product workflow (proposed, not implemented)
+## Design rationale implemented in the redesign
 
 1. Booking arrival/change/callout automatically creates or refreshes a staffing proposal. Code validates required fields, ratios, availability and conflicts; AI weighs eligible instructors' fit, continuity and workload preferences. Revalidate before approval.
 2. The main scheduling tab becomes a Needs review inbox. Each card contains the lesson, recommended instructor(s), reasons and notification preview/destination. Approve, Edit and Reject are the main controls. Optional guidance appears only when editing. Keep the human checkpoint and separate instructor acceptance.

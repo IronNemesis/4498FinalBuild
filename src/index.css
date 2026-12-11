@@ -2827,3 +2827,122 @@ details > summary::-webkit-details-marker {
     flex-wrap: nowrap;
   }
 }
+
+/* Scheduling review workflow */
+.workspace-select {
+  max-width: 165px;
+  font-size: 0.78rem;
+  padding: 0.45rem;
+  border-radius: 9px;
+}
+.review-layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.8fr) minmax(0, 2fr);
+  gap: 1.2rem;
+  align-items: start;
+}
+.review-inbox {
+  position: sticky;
+  top: 85px;
+  max-height: calc(100vh - 135px);
+  overflow-y: auto;
+}
+.review-item {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 14px;
+  cursor: pointer;
+}
+.review-item.selected {
+  border-color: var(--accent);
+  box-shadow: inset 3px 0 var(--accent);
+}
+.review-item-heading {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  font-weight: 700;
+}
+.lesson-review-heading h2 {
+  margin: 0.5rem 0;
+}
+.forecast-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+  background: var(--surface-2);
+}
+.forecast-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.8rem;
+}
+.forecast-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.forecast-grid span {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.forecast-grid b {
+  font-size: 0.98rem;
+}
+.readiness ul {
+  margin: 0.35rem 0 0.75rem;
+  padding-left: 1.3rem;
+}
+.readiness li {
+  margin: 0.5rem 0;
+}
+.notification-preview,
+.agent-evidence {
+  border-top: 1px solid var(--border);
+  padding-top: 0.9rem;
+}
+.notification-preview summary,
+.agent-evidence summary,
+.card > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.check-row {
+  display: flex;
+  gap: 0.65rem;
+  align-items: flex-start;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.check-row input {
+  margin-top: 0.25rem;
+  flex-shrink: 0;
+}
+.grading-case {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+}
+@media (max-width: 800px) {
+  .review-layout {
+    grid-template-columns: 1fr;
+  }
+  .review-inbox {
+    position: static;
+    max-height: 330px;
+  }
+  .forecast-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .workspace-select {
+    max-width: 125px;
+  }
+}

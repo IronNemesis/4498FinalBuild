@@ -29,6 +29,7 @@ import { freeInstructorsFor, isUpcoming, openCount } from '../domain/rules'
 import Logo from './Logo'
 import { initials } from './initials'
 import ThemeToggle from './ThemeToggle'
+import { currentWorkspace, switchWorkspace } from '../domain/api'
 
 interface NavItem {
   to: string
@@ -224,6 +225,16 @@ export default function Layout() {
             </span>
           )}
           <div className="spacer" />
+          <select
+            className="workspace-select"
+            aria-label="Schedule workspace"
+            value={currentWorkspace()}
+            onChange={(e) => switchWorkspace(e.target.value)}
+          >
+            <option value="presentation">Presentation</option>
+            <option value="practice">Practice</option>
+            <option value="demo">Previous rehearsal · read only</option>
+          </select>
           <ThemeToggle />
           <button
             className="icon-btn hide-lg"
@@ -235,6 +246,13 @@ export default function Layout() {
           </button>
         </header>
         <main className="content">
+          {currentWorkspace() !== 'presentation' && (
+            <div className="alert info">
+              {currentWorkspace() === 'practice'
+                ? 'Practice workspace — grading exercises stay separate from the presentation schedule. Use this workspace in the instructor’s tab too.'
+                : 'Previous rehearsal — preserved records and delivery history. This workspace is read only.'}
+            </div>
+          )}
           {backendError && (
             <div className="alert error" role="alert">
               {backendError}

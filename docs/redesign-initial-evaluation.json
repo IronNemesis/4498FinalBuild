@@ -1,0 +1,43 @@
+{
+  "testedAt": "2026-12-11T21:43:35.035Z",
+  "method": "Live synthetic application cases. Includes deterministic guardrails; counts are application-case passes, not a claim of model accuracy. No GroupMe messages sent.",
+  "models": [],
+  "inProgress": {
+    "model": "claude-haiku-5-5",
+    "cases": [
+      {
+        "id": "N1",
+        "passed": false,
+        "elapsedMs": 17951,
+        "error": "The model reached its output limit. No action was taken; try a smaller session."
+      },
+      {
+        "id": "N2",
+        "passed": true,
+        "elapsedMs": 17088,
+        "estimatedCost": 0.0020471,
+        "evidence": {
+          "runId": "83ad31ba-631c-440e-9613-1065658b272e",
+          "students": 6,
+          "positions": 2,
+          "readiness": {
+            "alternative": {
+              "reason": "Marcus Webb matches on skill and age, has zero current workload and a higher daily limit, so he is the strongest backup if either recommended instructor is unavailable.",
+              "instructorId": "marcus"
+            },
+            "preparation": [
+              "Plan shallow-water warm-up and balance drills suited to 12-year-old beginners",
+              "Keep demonstrations short and confirm each student's swimming comfort before entering the water"
+            ],
+            "studentFocus": "Six 12-year-old beginners from two families: prioritise entry, balance on the board in shallow water, basic paddling, and frequent rest breaks with close supervision.",
+            "managerChecks": [
+              "Confirm local conditions at the Pier south-side spot, including surf at the teaching area, tides, rip currents and water temperature, which the forecast does not cover",
+              "Resolve the duplicate client entries and confirm booking N2-mxjijmoe-B participants before approving assignments"
+            ],
+            "conditionsImpact": "Regional model shows 1.82 m offshore wave height, 10.4 s period and 299° direction; air 16.7–18.9 °C, wind 8.4–9.9 km/h, gusts 18.7–20.5 km/h, 0% precipitation chance. These are not shore-break measurements, so the actual surf and water at the spot must be confirmed locally."
+          }
+        }
+      }
+    ]
+  }
+}

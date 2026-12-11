@@ -21,8 +21,10 @@ const cron = await fetch(endpoint, {
   body: JSON.stringify({ action: 'tick' }),
 })
 assert.equal(cron.status, 401)
-const table = await fetch(url + '/rest/v1/ccss_state?select=id', { headers: { apikey: key } })
-assert.ok([401, 403].includes(table.status))
+for (const name of ['ccss_state', 'ccss_preferences', 'ccss_work', 'ccss_runs', 'ccss_messages']) {
+  const table = await fetch(url + '/rest/v1/' + name + '?select=id', { headers: { apikey: key } })
+  assert.ok([401, 403].includes(table.status), name + ' must reject anonymous reads')
+}
 const secret = await fetch(url + '/rest/v1/rpc/ccss_secret', {
   method: 'POST',
   headers: { apikey: key, 'Content-Type': 'application/json' },

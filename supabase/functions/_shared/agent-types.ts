@@ -10,6 +10,14 @@ export type Proposal = {
   memoryUsed: string[]
   needsReview: boolean
   question: string | null
+  readiness?: {
+    studentFocus: string
+    conditionsImpact: string
+    conditionsActions?: { evidence: string; action: string }[]
+    preparation: string[]
+    managerChecks: string[]
+    alternative: { instructorId: string | null; reason: string }
+  }
 }
 export type RunData = {
   lessonId: string
@@ -29,6 +37,8 @@ export type RunData = {
   outputTokens: number
   elapsedMs: number
   marine?: import('./marine.ts').MarineContext
+  conditions?: import('./marine.ts').Conditions
+  trigger?: 'automatic' | 'manager'
   estimatedCost: number
   skillHash: string
   skillLoaded: boolean
@@ -50,6 +60,23 @@ export type Message = {
   provider_status: number | null
   created_at: string
   sent_at: string | null
+  context?: {
+    kind: 'summary' | 'staffing'
+    day?: string
+    signature?: string
+    lessonId?: string
+    version?: number
+  } | null
+  stale?: boolean
+}
+export type WorkItem = {
+  id: string
+  lesson_id: string
+  lesson_version: number
+  status: string
+  attempts: number
+  error: string | null
+  run_id: string | null
 }
 export type AgentState = {
   runs: AgentRun[]
@@ -57,4 +84,6 @@ export type AgentState = {
   messages: Message[]
   integrations: { groupme: boolean; ai: boolean }
   models: string[]
+  work: WorkItem[]
+  workspace: string
 }

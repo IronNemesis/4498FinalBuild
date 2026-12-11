@@ -16,7 +16,9 @@ BUS 4498 grading demo by Aidan Jones and Alex Domioni. A shared scheduling app w
 |---|---|
 | Shared database, role checks and authentication | Live Supabase |
 | AI recommendation with concise factual justification | Live Anthropic API; Haiku 5.5 default, Sonnet 5.5 comparison |
-| Marine forecast lookup near Pismo | Live Open-Meteo API, called by the server agent; source/status recorded |
+| Beach-specific marine and weather lookup | Live Open-Meteo APIs for the full lesson window; sources, units and unavailable fields recorded |
+| Lesson readiness | AI links student ages/skills and forecast evidence to concrete preparation adjustments, with manager checks |
+| Automatic preparation | Persistent queue, atomic claims and bounded retries; normal UI is a review inbox |
 | Skill loading | The exact Skill Builder output is supplied on every recommendation invocation; SHA-256 recorded |
 | In-run context and saved preferences | Persisted on the server; retrieved on refinement and later sessions |
 | Assignment approval and instructor acceptance | Separate real application actions |
@@ -26,7 +28,7 @@ BUS 4498 grading demo by Aidan Jones and Alex Domioni. A shared scheduling app w
 | Calendar | Shared in-app calendar; Google Calendar is not connected |
 | Deadline checks and 8 p.m. summary drafting | Server scheduler, independent of open browsers; summaries wait for approval |
 
-The marine forecast is regional context, never a beach safety assessment or a staffing eligibility rule. Open-Meteo attribution: https://open-meteo.com/ (CC BY 4.0). The free endpoint is used for this non-commercial course demo.
+The marine/weather forecast is regional planning context, never a beach safety assessment or a staffing eligibility rule. Open-Meteo attribution: https://open-meteo.com/ (CC BY 4.0). The free endpoint is used for this non-commercial course demo.
 
 ## Run locally
 
@@ -51,7 +53,7 @@ npx --yes --package deno deno check supabase/functions/scheduling-api/index.ts
 - `supabase/functions/_shared/domain/`: one shared set of deterministic rules and scheduling operations. Browser modules re-export these pure rules.
 - `supabase/functions/scheduling-api/`: authenticates Supabase bearer tokens, checks roles and ownership, validates AI proposals, persists state with optimistic concurrency, and coordinates tools.
 - `agent/skills/`: course Skill Builder output, filled builder inputs and provenance. `node scripts/build-skill.mjs` reproduces it when the supplied course HTML is present locally; the HTML is not published.
-- `src/pages/owner/Agent.tsx`: proposals, approvals, memory, message review, run history, and additive grading fixtures.
+- `src/pages/owner/Agent.tsx`: proposals, approvals, memory, message review, run history, daily message batch review, and isolated grading fixtures under Demo & diagnostics.
 - `supabase/migrations/`: reproducible application schema. The live project has already been provisioned; do not reapply the baseline to it.
 - `scripts/benchmark-live.mjs`: additive live application evaluation; never resets data or sends GroupMe messages. It does use paid model calls.
 
@@ -79,4 +81,4 @@ supabase functions deploy scheduling-api --project-ref teebvkswkdbjzihfivjr --us
 
 ## Demo limits
 
-The app is designed for grading, not real customer operations. The public owner test login permits synthetic scheduling actions and bounded model calls. There is one shared demo schedule. Production needs private accounts, stronger abuse controls, verified customer IDs, scoped staff access, normalized booking data, real FareHarbor integration and operational monitoring. Name-only repeat-customer matches are labeled unverified. Owner cancellation/rescheduling in the app affects the simulated booking only.
+The app is designed for grading, not real customer operations. The public owner test login permits synthetic scheduling actions and bounded model calls. Presentation, Practice and evaluation use separate scheduling aggregates. Previous rehearsal preserves the earlier dataset read only. Production needs private accounts, stronger abuse controls, verified customer IDs, scoped staff access, normalized booking data, real FareHarbor integration and operational monitoring. Name-only repeat-customer matches are labeled unverified. Owner cancellation/rescheduling in the app affects the simulated booking only.

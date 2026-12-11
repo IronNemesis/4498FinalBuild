@@ -143,6 +143,7 @@ export function reusableFixture(db: DB, caseId: (typeof fixtures)[number]['id'],
     .filter(
       (l) =>
         !l.cancelled &&
+        (caseId !== 'N5' || dayKey(l.start) === dayKey(addDays(now, 1))) &&
         l.start > now &&
         l.bookingNumber.startsWith(caseId + '-') &&
         l.groupSize === (caseId === 'N2' ? spec.size * 2 : spec.size) &&

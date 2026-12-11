@@ -1,8 +1,8 @@
 import type { DB } from './domain/types.ts'
-import { addDays, dayKey, fmtTime } from './domain/time.ts'
-export function summaryTexts(db: DB, now: number): string[] {
+import { addDays, dayKey, fmtRange } from './domain/time.ts'
+export function summaryTexts(db: DB, now: number, workspace = 'presentation'): string[] {
   const tomorrow = dayKey(addDays(now, 1)),
-    heading = `Central Coast Surf School — ${tomorrow}`
+    heading = `Central Coast Surf School — ${tomorrow}\nMy schedule: https://ironnemesis.github.io/4498FinalBuild/?workspace=${encodeURIComponent(workspace)}#/day/${tomorrow}`
   const lines = db.users
     .filter((u) => u.active && u.role === 'instructor')
     .map((u) => {
@@ -14,7 +14,7 @@ export function summaryTexts(db: DB, now: number): string[] {
             l.positions.some((p) => p.state === 'accepted' && p.instructorId === u.id),
         )
         .sort((a, b) => a.start - b.start)
-      return `${u.name}: ${lessons.length ? lessons.map((l) => `${fmtTime(l.start)} ${l.type}, ${l.groupSize} students`).join('; ') : 'No confirmed lessons.'}`
+      return `${u.name}: ${lessons.length ? lessons.map((l) => `${fmtRange(l.start, l.end)} ${l.type}, ${l.groupSize} students, ${l.location.replace(/\s*\[demo [^\]]+\]/g, '').split(' – ')[0]}`).join('; ') : 'No confirmed lessons.'}`
     })
   const unconfirmed = db.lessons.filter(
     (l) =>

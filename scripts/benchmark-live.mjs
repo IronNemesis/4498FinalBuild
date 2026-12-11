@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { signIn } from './live-client.mjs'
 import { candidatesFor } from '../supabase/functions/_shared/staffing.ts'
 const models = ['claude-haiku-5-5', 'claude-sonnet-5-5']
+const evaluationId = Date.now().toString(36)
 const report = {
   testedAt: new Date().toISOString(),
   method:
@@ -15,10 +16,18 @@ async function recommend(call, id, model, instructions = '', runId) {
   const delay = 8500 - (Date.now() - lastCall)
   if (delay > 0) await new Promise((r) => setTimeout(r, delay))
   lastCall = Date.now()
-  return (await call('recommend', [id, instructions, model, runId])).result
+  for (let attempt = 0; attempt < 7; attempt++) {
+    try {
+      return (await call('recommend', [id, instructions, model, runId])).result
+    } catch (error) {
+      if (attempt === 6 || !/AI demo limit reached/.test(error.message)) throw error
+      await new Promise((r) => setTimeout(r, 10000))
+    }
+  }
 }
 for (const model of models) {
-  let call = await signIn()
+  const workspace = 'eval-' + evaluationId + '-' + model.replace('claude-', '')
+  let call = await signIn('justin', workspace)
   const results = []
   let totals = { inputTokens: 0, outputTokens: 0, estimatedCost: 0, modelElapsedMs: 0 }
   async function getCase(id) {
@@ -44,6 +53,7 @@ for (const model of models) {
         id,
         passed: true,
         elapsedMs: Date.now() - start,
+        aiToolMs: totals.modelElapsedMs - before.modelElapsedMs,
         estimatedCost: totals.estimatedCost - before.estimatedCost,
         evidence,
       })
@@ -62,18 +72,31 @@ for (const model of models) {
     const r = await getRun(lesson, 'Explain student fit and workload tradeoffs.')
     assert.ok(r.data.skillLoaded && r.data.skillHash.length === 64)
     assert.equal(r.data.proposal.recommendations.length, 1)
-    assert.equal(r.data.marine.status, 'ok')
+    assert.equal(r.data.conditions.status, 'ok')
+    assert.equal(r.data.conditions.sources.length, 2)
+    assert.ok(r.data.proposal.readiness.studentFocus)
+    assert.ok(r.data.proposal.readiness.conditionsImpact)
+    assert.ok(r.data.proposal.readiness.conditionsActions.length)
+    assert.ok(r.data.proposal.readiness.conditionsActions.every((a) => a.evidence && a.action))
+    assert.ok(r.data.proposal.readiness.managerChecks.length)
+    assert.ok(
+      r.data.candidateFacts.length >= 2,
+      'A judgment demonstration needs multiple eligible instructors',
+    )
     const approved = await call('approveProposal', [r.id])
     assert.ok(approved.result.ok)
     const rec = r.data.proposal.recommendations[0]
     const person = approved.db.users.find((u) => u.id === rec.instructorId)
-    const instructor = await signIn(person.email.split('@')[0])
+    const instructor = await signIn(person.email.split('@')[0], workspace)
     const accepted = await instructor('acceptLesson', [lesson.id, person.id])
     assert.ok(accepted.result.ok)
     assert.equal(accepted.db.lessons.find((l) => l.id === lesson.id).positions[0].state, 'accepted')
     return {
       runId: r.id,
-      externalTool: r.data.marine.provider,
+      externalTool: r.data.conditions.provider,
+      conditions: r.data.conditions,
+      readiness: r.data.proposal.readiness,
+      candidateCount: r.data.candidateFacts.length,
       skillHash: r.data.skillHash,
       accepted: true,
     }
@@ -86,7 +109,8 @@ for (const model of models) {
     const r = await getRun(lesson)
     assert.equal(r.data.proposal.recommendations.length, 2)
     assert.equal(new Set(r.data.proposal.recommendations.map((p) => p.instructorId)).size, 2)
-    return { runId: r.id, students: 6, positions: 2 }
+    assert.ok(r.data.proposal.readiness.preparation.length)
+    return { runId: r.id, students: 6, positions: 2, readiness: r.data.proposal.readiness }
   })
   await run('N3', async () => {
     const { lesson, data } = await getCase('N3')
@@ -114,7 +138,7 @@ for (const model of models) {
     const saved = await call('saveMemory', [text])
     const memory = saved.agent.memories.find((m) => m.text === text)
     assert.ok(memory)
-    call = await signIn()
+    call = await signIn('justin', workspace)
     const fresh = await call('snapshot')
     assert.ok(fresh.agent.memories.some((m) => m.id === memory.id))
     const r = await getRun(lesson)
@@ -129,7 +153,7 @@ for (const model of models) {
     assert.ok(approved.result.ok)
     const rec = r.data.proposal.recommendations[0]
     const person = approved.db.users.find((u) => u.id === rec.instructorId)
-    const instructor = await signIn(person.email.split('@')[0])
+    const instructor = await signIn(person.email.split('@')[0], workspace)
     const accepted = await instructor('acceptLesson', [lesson.id, person.id])
     assert.ok(accepted.result.ok)
     const drafted = await call('draftSummaries')
@@ -171,6 +195,9 @@ for (const model of models) {
   })
   report.models.push({
     model,
+    workspace,
+    effort: 'low',
+    maxTokens: 6000,
     passed: results.filter((c) => c.passed).length,
     total: results.length,
     ...totals,

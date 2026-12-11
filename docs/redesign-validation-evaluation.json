@@ -1,0 +1,125 @@
+{
+  "testedAt": "2026-12-11T21:53:52.832Z",
+  "method": "Live synthetic application cases. Includes deterministic guardrails; counts are application-case passes, not a claim of model accuracy. No GroupMe messages sent.",
+  "models": [
+    {
+      "model": "claude-haiku-5-5",
+      "passed": 7,
+      "total": 8,
+      "inputTokens": 32378,
+      "outputTokens": 14129,
+      "estimatedCost": 0.0103023,
+      "modelElapsedMs": 73629,
+      "cases": [
+        {
+          "id": "N1",
+          "passed": false,
+          "elapsedMs": 11538,
+          "error": "The proposal failed server eligibility validation. No assignment was made."
+        },
+        {
+          "id": "N2",
+          "passed": true,
+          "elapsedMs": 14536,
+          "estimatedCost": 0.0016830999999999999,
+          "evidence": {
+            "runId": "1c6358b3-6bc9-4267-b32b-74735c35de52",
+            "students": 6,
+            "positions": 2,
+            "readiness": {
+              "alternative": {
+                "reason": "Sofia Alvarez has no mismatch but one lesson in the past 30 days and a two-lesson daily preference, so she is a reasonable backup if Liam Brooks or Ella Chen becomes unavailable.",
+                "instructorId": "sofia"
+              },
+              "preparation": [
+                "Review paddling and standing basics with the group before entering the water.",
+                "Set buddy pairs and a clear signal system for stopping and regrouping.",
+                "Confirm each student's swimming experience and any medical needs with guardians before the session."
+              ],
+              "studentFocus": "Beginner 12-year-olds: prioritise paddling technique, pop-up practice on sand, basic water-entry habits and clear buddy communication, with short, frequent instructions.",
+              "managerChecks": [
+                "Assess local shore break, tide, rip-current and beach-hazard conditions at the actual teaching spot; water temperature was not supplied.",
+                "Confirm the staffing ratio and student split for six beginners across two positions.",
+                "Verify both booking families' consent and contact details for minors."
+              ],
+              "conditionsImpact": "Modelled air temperature is 16.7–18.9 °C with wind 8.4–9.9 km/h and gusts 18.7–20.5 km/h, and 0% precipitation probability. Offshore model waves are 1.82 m at 10.4 s from 299°, which is not breaking surf. Water temperature and tide data are unavailable.",
+              "conditionsActions": [
+                {
+                  "action": "Plan regular warmth breaks and dry layers for the six 12-year-olds, and keep sand-based drills brief to limit cooling between water sessions.",
+                  "evidence": "Air temperature 16.7–18.9 °C; wind 8.4–9.9 km/h with gusts 18.7–20.5 km/h"
+                },
+                {
+                  "action": "Start with sand and shallow-water skills, and have the manager confirm the actual shore break at the Pier south side before any water work.",
+                  "evidence": "Offshore modelled wave height 1.82 m, period 10.4 s, direction 299°; not breaking surf at the teaching spot"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "N3",
+          "passed": true,
+          "elapsedMs": 22766,
+          "estimatedCost": 0.0032274,
+          "evidence": {
+            "runId": "13b298ff-7a7d-485f-8323-be0d76b6391e",
+            "turns": 2,
+            "excluded": "ella"
+          }
+        },
+        {
+          "id": "N4",
+          "passed": true,
+          "elapsedMs": 38203,
+          "estimatedCost": 0.0019923000000000007,
+          "evidence": {
+            "runId": "97799d03-5551-4171-94f5-7d9b36c9b8c9",
+            "memoryId": "da65ac98-a116-4320-8cfd-89a623073ea0",
+            "newSession": true
+          }
+        },
+        {
+          "id": "N5",
+          "passed": true,
+          "elapsedMs": 13788,
+          "estimatedCost": 0.0014029999999999997,
+          "evidence": {
+            "runId": "4a49b50a-3e1a-4184-a7f6-f8e4130d644d",
+            "summaryDrafts": 1,
+            "externalSend": false
+          }
+        },
+        {
+          "id": "E1",
+          "passed": true,
+          "elapsedMs": 655,
+          "estimatedCost": 0,
+          "evidence": {
+            "heldForReview": true,
+            "modelCalled": false
+          }
+        },
+        {
+          "id": "E2",
+          "passed": true,
+          "elapsedMs": 390,
+          "estimatedCost": 0,
+          "evidence": {
+            "singleSession": true,
+            "modelCalled": false
+          }
+        },
+        {
+          "id": "E3",
+          "passed": true,
+          "elapsedMs": 24204,
+          "estimatedCost": 0.0019965,
+          "evidence": {
+            "runId": "59015f7b-5a64-46e9-aca2-56ded59a5de1",
+            "staleApprovalBlocked": true
+          }
+        }
+      ]
+    }
+  ]
+}

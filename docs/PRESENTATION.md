@@ -1,30 +1,36 @@
-# December 11 presentation preparation
+# December 11 presentation
 
-## Suggested 10-minute run
+## Suggested ten-minute run
 
-- **0:00–1:00, Aidan:** identify the user (owner/front desk), today's manual scheduling problem and instructor visibility needs.
-- **1:00–2:00, Alex:** separate tasks: fixed validation/ratios/conflicts, AI staffing judgment, manager approval, instructor acceptance, fixed nightly summaries. The agent never determines beach safety or changes real FareHarbor bookings.
-- **2:00–6:00, both:** sign in as Justin → Scheduling agent → Grading cases → N1. Run Haiku. Point to real external lookup, Skill hash, eligible choices and evidence. Refine the same run, save a preference, and demonstrate a fresh run retrieving it. Approve; sign in as the chosen instructor in another tab and accept. Show the shared calendar. Preview the generated GroupMe draft; send only after the owner approves and the bot is configured.
-- **6:00–7:00:** change a booking after generating a proposal; show stale approval blocked. Show incomplete hostile input held for correction.
-- **7:00–9:00:** show measured model/application-case results from `model-evaluation.json` and the generated evaluation summary. Distinguish token-price estimates from provider invoices and active execution from waiting for a human.
-- **9:00–10:00:** explain limits and next steps; both partners answer a design question.
+- **0:00–1:00, Aidan:** owner/front-desk scheduling problem and how work is done manually today.
+- **1:00–2:00, Alex:** explain responsibility: code validates/merges/filters; AI weighs staffing and prepares a student-specific readiness brief; owner reviews; instructor accepts; code compiles exact schedules. The agent does not decide beach safety or change real FareHarbor.
+- **2:00–5:30, both:** Practice → Scheduling agent → Demo & diagnostics → Load N1. Show automatic preparation and the textbox-free review card. Point to student needs, competing instructor choices, alternative/tradeoff, live marine + weather evidence, Skill hash and approval. Use Edit for N3-style refinement; demonstrate the retained turn. Approve with notifications unchecked, then accept from the instructor's Practice tab.
+- **5:30–6:30:** show N4 saved preference surviving sign-out/new run. Saving a changed preference refreshes open reviews; irrelevant memory is not applied.
+- **6:30–7:15:** N5 daily digest preview and batch approval checkpoint. A real GroupMe post is optional and requires review. Existing provider audit is evidence of accepted requests, not read receipts.
+- **7:15–8:00:** E3 booking change blocks old approval and triggers a fresh proposal. Keep N2/E1/E2 as backups.
+- **8:00–9:15:** show measured two-model case results, time and token cost, explain the default model, and compare with a genuinely measured human baseline.
+- **9:15–10:00:** limits, failure behavior, future DM/real FareHarbor integration. Both partners answer design questions.
 
-## Before class
+## Strongest judgment demonstration
 
-1. Follow HANDOFF on the public URL from another browser/device.
+N1 must have multiple eligible instructors. Explain why the model chooses one over a credible alternative, despite competing preferences/workload/continuity. Then contrast beginner-child and intermediate-adult preparation under the same beach/time forecast. Use the recorded paired example in `docs/student-contrast.json` when available; it contains actual live outputs, not predetermined wording. Regional forecast values support preparation, not beach-safety clearance. Instructor preferences do not establish qualifications.
+
+## Before presenting
+
+1. Follow HANDOFF on the public URL; keep both tabs in the same workspace.
 2. Ask another team to follow the eight cases.
-3. Record a live-run backup. No fabricated recording or results are supplied by the build.
-4. Both teammates must be collaborators and make substantive Git contributions. Aidan's automated initial commit does not establish Alex's contribution.
-5. Time one manual instructor-selection case: start with the same lesson/roster, check availability, compare fits/workload, select and write the justification. Record actual seconds. Do not present an unmeasured manual time as a measured baseline.
-6. Final Canvas submission is due December 18, 11:59 p.m.: public app link, repository, HANDOFF.md.
+3. Record a real live-run backup for network failure.
+4. Both teammates must be collaborators with substantive contributions and be able to explain the whole app.
+5. Time one human doing the same instructor comparison and readiness preparation with the same facts, including written justification. Record measured seconds; do not invent a baseline or compare AI execution time with a human total that includes unrelated waiting.
+6. Submit public app link, public repository and HANDOFF on Canvas by December 18, 11:59 p.m.
 
 ## Defense evidence
 
-- AI choice: eligible candidates are filtered in code; the model weighs soft tradeoffs; output schema and server revalidation constrain the result.
-- Skill: real course-builder output is loaded each invocation. Its absence would remove the domain workflow and boundaries; server hard rules still protect state.
-- Memory: session turns and saved owner preferences live in Supabase, not AGENTS.md/CLAUDE.md or browser-only storage.
-- Checkpoint: reject keeps a proposal from assignment; message rejection prevents external posting. Edits are validated again.
-- Tool outage: unavailable forecasts are visible; unknown message delivery is not retried automatically.
-- Keys: private credentials are encrypted in Supabase Vault; only the public publishable key is in browser configuration.
-- Flooding: authenticated role checks plus global 8/minute and 100/day inference caps. Public grading accounts are deliberately not production access control.
-- Calendar: real shared app data; Google Calendar is not connected.
+- Public frontend, Supabase database/server agent, real marine/weather tools and reviewed GroupMe posting.
+- Recurring Skill generated by the supplied course builder; exact content loaded each AI invocation and hash recorded.
+- Within-run turns/prior proposal and cross-session owner preferences stored in Supabase.
+- Pending assignments require instructor acceptance; rejected proposals never assign; external posts need exact preview/approval.
+- Forecast outages/unknown locations are explicit. Three-hour freshness is an approval deadline, not the forecast horizon.
+- Queue claim tokens prevent duplicate workers; version checks prevent stale approval. Failed work retries at most three times with delay.
+- Workspaces isolate presentation, practice and model evaluation. Earlier rehearsal records remain read only.
+- Private keys remain server-side. Auth, role checks, RLS and global inference/delivery budgets remain enforced.

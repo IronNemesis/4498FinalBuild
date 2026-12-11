@@ -1,3 +1,5 @@
+import { lessonOptionLabel } from '../../supabase/functions/_shared/presentation'
+import { currentWorkspace, switchWorkspace } from '../domain/api'
 import { useAuth } from '../auth'
 // Prototype-only controls: stand in for FareHarbor, the email system, and the passage of time.
 import { useMemo, useState } from 'react'
@@ -13,7 +15,7 @@ import {
   Users,
   X,
 } from 'lucide-react'
-import { freshSeed, useStore } from '../domain/store'
+import { useStore } from '../domain/store'
 import {
   advanceClock,
   cancelBookingFromFareHarbor,
@@ -46,7 +48,6 @@ import {
   toHM,
 } from '../domain/time'
 import { Alert, Tabs, useResultToast } from '../components/ui'
-import { lessonStatus } from '../domain/rules'
 
 type Tab = 'time' | 'fareharbor' | 'outbox' | 'settings'
 
@@ -405,14 +406,18 @@ function FareHarborTab() {
               l.components?.length
                 ? l.components.map((b) => (
                     <option key={l.id + '|' + b.bookingNumber} value={l.id + '|' + b.bookingNumber}>
-                      #{b.bookingNumber} · {fmtDateTime(l.start)} · {b.groupSize} students ·{' '}
-                      {lessonStatus(l, now)}
+                      {lessonOptionLabel({
+                        ...l,
+                        bookingNumber: b.bookingNumber,
+                        clients: b.clients,
+                        groupSize: b.groupSize,
+                      })}{' '}
+                      · Booking {b.bookingNumber}
                     </option>
                   ))
                 : [
                     <option key={l.id} value={l.id}>
-                      #{l.bookingNumber} · {fmtDateTime(l.start)} · {l.type} · {l.groupSize} ·{' '}
-                      {lessonStatus(l, now)}
+                      {lessonOptionLabel(l)} · Booking {l.bookingNumber}
                     </option>,
                   ],
             )}
@@ -582,7 +587,6 @@ function OutboxTab({ onNavigate }: { onNavigate: () => void }) {
 
 function SettingsTab() {
   const { db } = useStore()
-  const [confirm, setConfirm] = useState(false)
   return (
     <div className="stack">
       <div className="card stack-sm">
@@ -619,31 +623,19 @@ function SettingsTab() {
         ))}
       </div>
       <div className="card stack-sm">
-        <h3>Reset demo data</h3>
+        <h3>Separate rehearsal schedules</h3>
         <p className="small muted">
-          Replaces the shared schedule and deletes saved agent runs and preferences. All testers are
-          affected. Real message delivery records are retained.
+          Presentation holds the clean operating schedule. Practice contains grading exercises.
+          Previous rehearsal preserves earlier records and delivery history read only. No records
+          are deleted when you switch.
         </p>
-        {confirm ? (
-          <div className="row">
-            <button
-              className="btn danger"
-              onClick={async () => {
-                await freshSeed()
-                setConfirm(false)
-              }}
-            >
-              Yes, reset everything
-            </button>
-            <button className="btn" onClick={() => setConfirm(false)}>
-              Keep my data
-            </button>
-          </div>
-        ) : (
-          <button className="btn danger" onClick={() => setConfirm(true)}>
-            Reset demo data…
-          </button>
-        )}
+        <button
+          className="btn"
+          disabled={currentWorkspace() === 'practice'}
+          onClick={() => switchWorkspace('practice')}
+        >
+          Open Practice workspace
+        </button>
       </div>
     </div>
   )

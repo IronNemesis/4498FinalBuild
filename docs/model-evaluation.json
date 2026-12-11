@@ -1,76 +1,206 @@
 {
-  "testedAt": "2026-12-10T00:14:37.459Z",
+  "testedAt": "2026-12-11T21:57:29.760Z",
   "method": "Live synthetic application cases. Includes deterministic guardrails; counts are application-case passes, not a claim of model accuracy. No GroupMe messages sent.",
   "models": [
     {
       "model": "claude-haiku-5-5",
+      "workspace": "eval-mxjj14io-haiku-5-5",
+      "effort": "low",
+      "maxTokens": 6000,
       "passed": 8,
       "total": 8,
-      "inputTokens": 23458,
-      "outputTokens": 9563,
-      "estimatedCost": 0.0071273,
-      "modelElapsedMs": 55378,
+      "inputTokens": 38731,
+      "outputTokens": 13212,
+      "estimatedCost": 0.010479100000000002,
+      "modelElapsedMs": 77664,
       "cases": [
         {
           "id": "N1",
           "passed": true,
-          "elapsedMs": 17928,
-          "estimatedCost": 0.0010912,
+          "elapsedMs": 15426,
+          "aiToolMs": 12031,
+          "estimatedCost": 0.0013464,
           "evidence": {
-            "runId": "adc699d9-6f34-4f02-9dbb-be4d2a4965ca",
+            "runId": "cf6cbf56-d3d3-41fd-ab6d-c1cf8c38dfbd",
             "externalTool": "Open-Meteo",
-            "skillHash": "7fe29e324f87be0b26aa35cf62dad5012cefc39196c22a74dabc3c251513d371",
+            "conditions": {
+              "end": 1797274800000,
+              "start": 1797267600000,
+              "status": "ok",
+              "gustKmh": [
+                12.2,
+                14
+              ],
+              "samples": 2,
+              "sources": [
+                {
+                  "url": "https://marine-api.open-meteo.com/v1/marine?latitude=35.14&longitude=-120.65&timeformat=unixtime&forecast_days=7&hourly=wave_height,wave_period,wave_direction",
+                  "kind": "marine",
+                  "note": "2 hourly sample(s) cover the lesson window.",
+                  "status": "ok"
+                },
+                {
+                  "url": "https://api.open-meteo.com/v1/forecast?latitude=35.14&longitude=-120.65&timeformat=unixtime&forecast_days=7&hourly=temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation_probability&wind_speed_unit=kmh&temperature_unit=celsius",
+                  "kind": "weather",
+                  "note": "2 hourly sample(s) cover the lesson window.",
+                  "status": "ok"
+                }
+              ],
+              "windKmh": [
+                5.6,
+                6.9
+              ],
+              "location": {
+                "name": "Pismo Beach",
+                "latitude": 35.14,
+                "longitude": -120.65
+              },
+              "provider": "Open-Meteo",
+              "queriedAt": "2026-12-11T21:57:32.016Z",
+              "limitations": [
+                "reviewExpiresAt is the freshness deadline for approving this proposal, not the end of the forecast horizon. The start/end fields describe the future lesson window.",
+                "Regional model forecasts are not measurements of breaking surf at the teaching spot.",
+                "No tide, rip-current, beach-hazard, water-quality or water-temperature assessment is included. The manager confirms local conditions and any change to the lesson."
+              ],
+              "waveHeightM": [
+                1.24,
+                1.24
+              ],
+              "wavePeriodS": [
+                10.8,
+                10.9
+              ],
+              "schemaVersion": 2,
+              "airTemperatureC": [
+                13,
+                15.5
+              ],
+              "reviewExpiresAt": "2026-12-12T00:57:32.016Z",
+              "waveDirectionDeg": [
+                296,
+                296
+              ],
+              "windDirectionDeg": [
+                15,
+                39
+              ],
+              "precipitationProbabilityPct": [
+                0,
+                0
+              ]
+            },
+            "readiness": {
+              "alternative": {
+                "reason": "Marcus Webb is also eligible with zero daily and 30-day workload and no skill mismatch. He is an equal alternative, but his higher daily lesson preference of 4 makes Ella the slightly lighter choice.",
+                "instructorId": "marcus"
+              },
+              "preparation": [
+                "Review basic entry, balance, and paddling steps suited to a first-time 11-year-old.",
+                "Confirm the student's swimming experience and any medical needs with the family before the lesson."
+              ],
+              "studentFocus": "Demo N1, age 11, is a first-time beginner. Use short, playful sessions with clear water-familiarization steps, frequent check-ins, and simple instructions. Confirm the student's comfort and any swimming or medical needs before starting.",
+              "managerChecks": [
+                "Confirm local shore-break, tide, and rip-current conditions at the pier's south side; the supplied forecast is regional model data only.",
+                "Confirm the student's swimming ability and medical information before the lesson."
+              ],
+              "conditionsImpact": "The regional model shows air temperature of 13 to 15.5 C, wind of 5.6 to 6.9 km/h with gusts of 12.2 to 14 km/h, 0% precipitation probability, and offshore waves of 1.24 m at a 10.8 to 10.9 s period. These are regional model values, not measured breaking surf at the south pier spot, and no tide or rip-current data was supplied.",
+              "conditionsActions": [
+                {
+                  "action": "Plan a warmth break and bring dry layers for the student, since a cool, breezy morning can chill a first-time child between sets.",
+                  "evidence": "Air temperature 13 to 15.5 C with wind gusts 12.2 to 14 km/h in the forecast window."
+                },
+                {
+                  "action": "Ask the manager to check the actual shore-break and tide at the pier's south side before the lesson, and keep the teaching area in shallow water where the instructor can stay close.",
+                  "evidence": "Offshore modelled wave height 1.24 m, period 10.8 to 10.9 s; no local shore-break or tide data supplied."
+                }
+              ]
+            },
+            "candidateCount": 5,
+            "skillHash": "a4db2e89fa672f657cdb3ce5660d86340ed2e86523d2ec5984102516982a7d29",
             "accepted": true
           }
         },
         {
           "id": "N2",
           "passed": true,
-          "elapsedMs": 11034,
-          "estimatedCost": 0.0012099999999999997,
+          "elapsedMs": 12451,
+          "aiToolMs": 11189,
+          "estimatedCost": 0.0015242,
           "evidence": {
-            "runId": "2c39b744-1ed5-402c-9e7f-7ddee3381d93",
+            "runId": "9b774062-b515-4ff7-8235-5ff629195580",
             "students": 6,
-            "positions": 2
+            "positions": 2,
+            "readiness": {
+              "alternative": {
+                "reason": "Sofia is eligible with no mismatch but logged one lesson in the last 30 days and has a 2-lesson daily preference, making her a slightly heavier choice than Liam or Marcus.",
+                "instructorId": "sofia"
+              },
+              "preparation": [
+                "Brief both families on the lesson plan and gear expectations before arrival.",
+                "Use simple pop-up and paddling drills with close instructor supervision.",
+                "Confirm each student's swimming ability and medical needs with families before the lesson."
+              ],
+              "studentFocus": "Six 12-year-old beginners from two families; prioritise paddling basics, stance, safe entry and exit, and short confidence-building drills with frequent instructor check-ins.",
+              "managerChecks": [
+                "Check local conditions at Pismo Beach Pier south side on the day, including tide, rip currents and breaking surf, since the forecast is regional model data only.",
+                "Confirm the forecast freshness: the review expires 2026-12-12 00:57 UTC, so refresh conditions before approval.",
+                "Verify the roster and sibling booking N2-mxjj1grb-B before confirming assignments."
+              ],
+              "conditionsImpact": "Modelled regional wave height is 1.82 m with a 10.4 s period from offshore model data, not measured breaking surf. Air temperature 16.7-18.9 C, wind 8.4-9.9 km/h, gusts 18.7-20.5 km/h, precipitation probability 0%. No tide, rip-current or water-temperature data supplied.",
+              "conditionsActions": [
+                {
+                  "action": "Plan warmth breaks and dry layers for the young beginners between water sessions, with shorter time in water if they become cold.",
+                  "evidence": "Air temperature 16.7-18.9 C with wind gusts up to 20.5 km/h during the lesson window."
+                },
+                {
+                  "action": "Manager must assess the actual teaching spot before any water session; keep beginner drills in the area the manager selects.",
+                  "evidence": "Modelled regional wave height 1.82 m, period 10.4 s, direction 299 degrees; no breaking-surf or tide data supplied."
+                }
+              ]
+            }
           }
         },
         {
           "id": "N3",
           "passed": true,
-          "elapsedMs": 16592,
-          "estimatedCost": 0.0018831000000000004,
+          "elapsedMs": 23989,
+          "aiToolMs": 21581,
+          "estimatedCost": 0.0031437,
           "evidence": {
-            "runId": "379dfaec-529d-41d2-9bb9-9d20968aa836",
+            "runId": "f2b20703-9b49-4266-9709-f60f54f009ee",
             "turns": 2,
-            "excluded": "sofia"
+            "excluded": "marcus"
           }
         },
         {
           "id": "N4",
           "passed": true,
-          "elapsedMs": 10797,
-          "estimatedCost": 0.0010369999999999997,
+          "elapsedMs": 12160,
+          "aiToolMs": 9744,
+          "estimatedCost": 0.0013497000000000006,
           "evidence": {
-            "runId": "a3ad9f2a-7435-4ca1-b81c-4152cab8a580",
-            "memoryId": "0bd20303-a279-4574-80c9-100165596523",
+            "runId": "f041b89c-26be-48d8-b302-15eaee3dcada",
+            "memoryId": "b2eb5732-80da-49e3-8740-dc4372d65870",
             "newSession": true
           }
         },
         {
           "id": "N5",
           "passed": true,
-          "elapsedMs": 11174,
-          "estimatedCost": 0.0009892,
+          "elapsedMs": 12107,
+          "aiToolMs": 9092,
+          "estimatedCost": 0.0013240000000000005,
           "evidence": {
-            "runId": "ba76947e-08d7-4ec0-b27a-9046b5d1025d",
-            "summaryDrafts": 5,
+            "runId": "481b6931-d924-461d-8892-2ff5bccde114",
+            "summaryDrafts": 1,
             "externalSend": false
           }
         },
         {
           "id": "E1",
           "passed": true,
-          "elapsedMs": 729,
+          "elapsedMs": 1333,
+          "aiToolMs": 0,
           "estimatedCost": 0,
           "evidence": {
             "heldForReview": true,
@@ -80,7 +210,8 @@
         {
           "id": "E2",
           "passed": true,
-          "elapsedMs": 587,
+          "elapsedMs": 584,
+          "aiToolMs": 0,
           "estimatedCost": 0,
           "evidence": {
             "singleSession": true,
@@ -90,10 +221,11 @@
         {
           "id": "E3",
           "passed": true,
-          "elapsedMs": 17811,
-          "estimatedCost": 0.0009167999999999997,
+          "elapsedMs": 23663,
+          "aiToolMs": 14027,
+          "estimatedCost": 0.0017911000000000003,
           "evidence": {
-            "runId": "d9592c54-d525-4484-b19e-fed917f94055",
+            "runId": "6e7b997b-427b-43db-98e3-236c714aae53",
             "staleApprovalBlocked": true
           }
         }
@@ -101,73 +233,203 @@
     },
     {
       "model": "claude-sonnet-5-5",
+      "workspace": "eval-mxjj14io-sonnet-5-5",
+      "effort": "low",
+      "maxTokens": 6000,
       "passed": 8,
       "total": 8,
-      "inputTokens": 23805,
-      "outputTokens": 3628,
-      "estimatedCost": 0.08389,
-      "modelElapsedMs": 39660,
+      "inputTokens": 38714,
+      "outputTokens": 6550,
+      "estimatedCost": 0.142928,
+      "modelElapsedMs": 55151,
       "cases": [
         {
           "id": "N1",
           "passed": true,
-          "elapsedMs": 7970,
-          "estimatedCost": 0.009954,
+          "elapsedMs": 10830,
+          "aiToolMs": 7843,
+          "estimatedCost": 0.019642,
           "evidence": {
-            "runId": "bf1c207c-0e75-450b-96b6-b393ebd6a5f2",
+            "runId": "b388491b-9e8d-4cdd-88d4-270e1eaf346e",
             "externalTool": "Open-Meteo",
-            "skillHash": "7fe29e324f87be0b26aa35cf62dad5012cefc39196c22a74dabc3c251513d371",
+            "conditions": {
+              "end": 1797274800000,
+              "start": 1797267600000,
+              "status": "ok",
+              "gustKmh": [
+                12.2,
+                14
+              ],
+              "samples": 2,
+              "sources": [
+                {
+                  "url": "https://marine-api.open-meteo.com/v1/marine?latitude=35.14&longitude=-120.65&timeformat=unixtime&forecast_days=7&hourly=wave_height,wave_period,wave_direction",
+                  "kind": "marine",
+                  "note": "2 hourly sample(s) cover the lesson window.",
+                  "status": "ok"
+                },
+                {
+                  "url": "https://api.open-meteo.com/v1/forecast?latitude=35.14&longitude=-120.65&timeformat=unixtime&forecast_days=7&hourly=temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation_probability&wind_speed_unit=kmh&temperature_unit=celsius",
+                  "kind": "weather",
+                  "note": "2 hourly sample(s) cover the lesson window.",
+                  "status": "ok"
+                }
+              ],
+              "windKmh": [
+                5.6,
+                6.9
+              ],
+              "location": {
+                "name": "Pismo Beach",
+                "latitude": 35.14,
+                "longitude": -120.65
+              },
+              "provider": "Open-Meteo",
+              "queriedAt": "2026-12-11T21:59:13.150Z",
+              "limitations": [
+                "reviewExpiresAt is the freshness deadline for approving this proposal, not the end of the forecast horizon. The start/end fields describe the future lesson window.",
+                "Regional model forecasts are not measurements of breaking surf at the teaching spot.",
+                "No tide, rip-current, beach-hazard, water-quality or water-temperature assessment is included. The manager confirms local conditions and any change to the lesson."
+              ],
+              "waveHeightM": [
+                1.24,
+                1.24
+              ],
+              "wavePeriodS": [
+                10.8,
+                10.9
+              ],
+              "schemaVersion": 2,
+              "airTemperatureC": [
+                13,
+                15.5
+              ],
+              "reviewExpiresAt": "2026-12-12T00:59:13.150Z",
+              "waveDirectionDeg": [
+                296,
+                296
+              ],
+              "windDirectionDeg": [
+                15,
+                39
+              ],
+              "precipitationProbabilityPct": [
+                0,
+                0
+              ]
+            },
+            "readiness": {
+              "alternative": {
+                "reason": "Kai Nakamura also has no mismatches and 0 lessons today, but 1 in the past 30 days against Ella's 0, so he is slightly busier. He is a strong backup.",
+                "instructorId": "kai"
+              },
+              "preparation": [
+                "Prepare a short beach briefing covering paddling, pop-up and board safety for an 11-year-old",
+                "Plan warmth breaks and post-lesson warm layers for the student"
+              ],
+              "studentFocus": "For an 11-year-old first-time surfer: short, simple explanations, a beach-first walkthrough of paddling, pop-up and board handling, frequent check-ins, and small achievable goals before any water practice.",
+              "managerChecks": [
+                "Assess local conditions at the Pismo Beach pier south side (waves, tide, rips, hazards, water temperature) before confirming",
+                "Confirm Ella Chen's availability and approve the assignment",
+                "Confirm the student's needs with the family, since none were supplied beyond a first-time beginner"
+              ],
+              "conditionsImpact": "The regional model shows air 13-15.5 °C, wind 5.6-6.9 km/h with gusts 12.2-14 km/h, 0% precipitation chance, and modelled waves of 1.24 m at 10.8-10.9 s. This is not a measure of shore-break at the teaching spot. A child beginner may chill during a 2-hour session.",
+              "conditionsActions": [
+                {
+                  "action": "Plan warmth breaks and a warm, dry layer for the student to change into after the session; keep beach instruction short while waiting.",
+                  "evidence": "Air temperature 13-15.5 °C with gusts 12.2-14 km/h"
+                },
+                {
+                  "action": "Have the manager check the actual teaching spot to see whether a beginner child's goals should be kept to beach drills and whitewater practice.",
+                  "evidence": "Modelled regional wave height 1.24 m, period 10.8-10.9 s (not shore-break)"
+                }
+              ]
+            },
+            "candidateCount": 5,
+            "skillHash": "a4db2e89fa672f657cdb3ce5660d86340ed2e86523d2ec5984102516982a7d29",
             "accepted": true
           }
         },
         {
           "id": "N2",
           "passed": true,
-          "elapsedMs": 7654,
-          "estimatedCost": 0.011862,
+          "elapsedMs": 10192,
+          "aiToolMs": 8547,
+          "estimatedCost": 0.021843999999999995,
           "evidence": {
-            "runId": "7c3c5658-bb5f-448a-affa-5cbccc715bcf",
+            "runId": "d51bd335-0e7c-4d00-8598-944c3b820470",
             "students": 6,
-            "positions": 2
+            "positions": 2,
+            "readiness": {
+              "alternative": {
+                "reason": "Ella Chen also has no mismatches and no lessons today, but one lesson in the past 30 days, so she is slightly more loaded than Marcus Webb or Liam Brooks.",
+                "instructorId": "ella"
+              },
+              "preparation": [
+                "Prepare a brief sand session on board handling, paddling and pop-ups, with the group split in two by family for demonstrations.",
+                "Plan a headcount routine and rest breaks for the group of six."
+              ],
+              "studentFocus": "Six beginner 12-year-olds from two families: keep instructions short and demonstration-based, and practise safe board handling, paddling and pop-up on the sand before any water time. Check understanding with simple questions.",
+              "managerChecks": [
+                "Assess local conditions at Pismo Beach Pier (south side) on the day, as no tide, rip-current or water-temperature data is supplied.",
+                "Confirm the instructor-to-student ratio for six beginners with two instructors.",
+                "Confirm both families' details, since the notes mention two families sharing an open group."
+              ],
+              "conditionsImpact": "The forecast shows air at 16.7–18.9 °C, wind 8.4–9.9 km/h with gusts of 18.7–20.5 km/h, and 0% rain chance. Modelled regional waves are 1.82 m at 10.4 s, which is not shore-break height. Cool, breezy conditions affect beginner children's comfort and attention.",
+              "conditionsActions": [
+                {
+                  "action": "Plan short warmth and rest breaks, and keep the sand briefing compact so the 12-year-olds are not standing idle in the wind.",
+                  "evidence": "Air temperature 16.7–18.9 °C with gusts of 18.7–20.5 km/h"
+                },
+                {
+                  "action": "Ask the manager to check the actual teaching spot and, if appropriate, plan beginner practice around what is observed there rather than the regional model.",
+                  "evidence": "Modelled regional wave height 1.82 m, period 10.4 s (not shore-break measurements)"
+                }
+              ]
+            }
           }
         },
         {
           "id": "N3",
           "passed": true,
-          "elapsedMs": 14548,
-          "estimatedCost": 0.024540000000000003,
+          "elapsedMs": 17389,
+          "aiToolMs": 14778,
+          "estimatedCost": 0.04127399999999999,
           "evidence": {
-            "runId": "6b575b08-1663-4ad9-b73c-e50c80c06fb7",
+            "runId": "5f11f639-8dc0-474f-a80c-d8d806bfa5a8",
             "turns": 2,
-            "excluded": "sofia"
+            "excluded": "marcus"
           }
         },
         {
           "id": "N4",
           "passed": true,
-          "elapsedMs": 13950,
-          "estimatedCost": 0.015496000000000003,
+          "elapsedMs": 10949,
+          "aiToolMs": 7801,
+          "estimatedCost": 0.019752000000000006,
           "evidence": {
-            "runId": "ecab869b-aa82-493f-bf9d-3b281f2c0df7",
-            "memoryId": "7e204b69-928a-4e40-854d-85c487850760",
+            "runId": "326e02fc-824d-41b0-af4b-7521e700b88e",
+            "memoryId": "5070d1a4-ed82-4e2c-8fe9-83017c7fd4ce",
             "newSession": true
           }
         },
         {
           "id": "N5",
           "passed": true,
-          "elapsedMs": 7635,
-          "estimatedCost": 0.00877,
+          "elapsedMs": 14335,
+          "aiToolMs": 8595,
+          "estimatedCost": 0.020458000000000004,
           "evidence": {
-            "runId": "5fe5376b-d1d5-4cd0-8de1-dfd0f7ab0733",
-            "summaryDrafts": 6,
+            "runId": "744b651b-ee6a-4520-a678-f9ccff56bbd7",
+            "summaryDrafts": 1,
             "externalSend": false
           }
         },
         {
           "id": "E1",
           "passed": true,
-          "elapsedMs": 1641,
+          "elapsedMs": 792,
+          "aiToolMs": 0,
           "estimatedCost": 0,
           "evidence": {
             "heldForReview": true,
@@ -177,7 +439,8 @@
         {
           "id": "E2",
           "passed": true,
-          "elapsedMs": 534,
+          "elapsedMs": 576,
+          "aiToolMs": 0,
           "estimatedCost": 0,
           "evidence": {
             "singleSession": true,
@@ -187,10 +450,11 @@
         {
           "id": "E3",
           "passed": true,
-          "elapsedMs": 16436,
-          "estimatedCost": 0.013268000000000002,
+          "elapsedMs": 17354,
+          "aiToolMs": 7587,
+          "estimatedCost": 0.019958000000000004,
           "evidence": {
-            "runId": "b85d6750-bda1-4a40-abd5-26b934c6f659",
+            "runId": "6af7ddfb-5944-4232-a68a-6c4ab8586301",
             "staleApprovalBlocked": true
           }
         }
