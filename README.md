@@ -1,6 +1,6 @@
 # Central Coast Surf School — Final Build
 
-BUS 4498 grading demo by Aidan Jones and Alex Domioni. A shared scheduling app with a server-side AI staffing agent, explicit approvals, persistent memory, and observable external tool calls.
+BUS 4498 grading demo by Aidan Jones and Alexander Dominioni. A shared scheduling app with a server-side AI staffing agent, explicit approvals, persistent memory, and observable external tool calls.
 
 - App: https://ironnemesis.github.io/4498FinalBuild/
 - Grading instructions: [HANDOFF.md](HANDOFF.md)
@@ -56,6 +56,16 @@ npx --yes --package deno deno check supabase/functions/scheduling-api/index.ts
 - `scripts/benchmark-live.mjs`: additive live application evaluation; never resets data or sends GroupMe messages. It does use paid model calls.
 
 The 1:5 staffing ratio, availability, active-account status and schedule conflicts are hard rules. Daily maximum lessons is a soft instructor preference. Acceptance remains 24 hours before lesson start; late assignments get two hours, capped at lesson start. All school times use America/Los_Angeles. Compatible open-group bookings share a session; private bookings remain separate.
+
+## Testing notes
+
+- Lesson times use America/Los_Angeles. Case dates are relative to the demo clock, so keep **Demo → Clock** on real time and leave the scheduler running.
+- The case loader keeps earlier cases. If a preferred time slot is already taken by an earlier rehearsal, it picks the next slot with enough eligible instructors. N5 always stays tomorrow. The loaded lesson shows its actual date and time; no conflict rule is bypassed.
+- Saved memories persist. Delete only your own test preference if it would affect a different case. The owner-only full reset removes runs and memory; do not use it during someone else's session. The GroupMe delivery audit is kept.
+- Live services: Supabase, Anthropic and Open-Meteo. FareHarbor intake is simulated. A marine lookup must report **ok** to show a successful external-tool call; an unavailable result is recorded honestly and can be retried in a new run.
+- GroupMe is configured. Every post needs a separate owner approval and is limited to 3 per minute and 10 per day.
+- AI usage is limited to 8 model calls per minute and 100 per day across the shared demo. If the limit is reached, wait and retry; nothing is assigned on an error.
+- **Demo → In-app notifications** shows internal notices only. It is not evidence of email delivery.
 
 ## Backend and secrets
 

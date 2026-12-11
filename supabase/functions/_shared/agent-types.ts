@@ -25,6 +25,7 @@ export type RunData = {
   turns: { role: string; text: string }[]
   proposal: Proposal
   model: string
+  effort?: string
   inputTokens: number
   outputTokens: number
   elapsedMs: number

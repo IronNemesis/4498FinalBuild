@@ -145,6 +145,8 @@ test('model cannot select an unavailable instructor or duplicate a person across
 })
 test('assignment approval and instructor acceptance remain distinct', () => {
   const db = seed(now)
+  // Operations read the wall clock plus the demo offset; pin it to the seeded date.
+  db.demo.clockOffset = now - Date.now()
   const l = db.lessons.find(
     (l) => l.positions.some((p) => p.state === 'unassigned') && !l.missingFields.length,
   )!
@@ -155,7 +157,7 @@ test('assignment approval and instructor acceptance remain distinct', () => {
   assert.equal(assigned.result.ok, true)
   assert.equal(assigned.db.lessons.find((x) => x.id === l.id)!.positions[0].state, 'assigned')
   const accepted = withDatabase(assigned.db, () => acceptLesson(l.id, c.id))
-  assert.equal(accepted.result.ok, true)
+  assert.equal(accepted.result.ok, true, JSON.stringify(accepted.result))
   assert.equal(accepted.db.lessons.find((x) => x.id === l.id)!.positions[0].state, 'accepted')
 })
 test('malformed date, time, fractional headcount and oversized sessions never change state', () => {

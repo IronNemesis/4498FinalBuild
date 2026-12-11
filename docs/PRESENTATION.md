@@ -6,7 +6,7 @@
 - **1:00–2:00, Alex:** separate tasks: fixed validation/ratios/conflicts, AI staffing judgment, manager approval, instructor acceptance, fixed nightly summaries. The agent never determines beach safety or changes real FareHarbor bookings.
 - **2:00–6:00, both:** sign in as Justin → Scheduling agent → Grading cases → N1. Run Haiku. Point to real external lookup, Skill hash, eligible choices and evidence. Refine the same run, save a preference, and demonstrate a fresh run retrieving it. Approve; sign in as the chosen instructor in another tab and accept. Show the shared calendar. Preview the generated GroupMe draft; send only after the owner approves and the bot is configured.
 - **6:00–7:00:** change a booking after generating a proposal; show stale approval blocked. Show incomplete hostile input held for correction.
-- **7:00–9:00:** show measured model/application-case results from `model-evaluation.json` and the generated evaluation summary. Distinguish token-price estimates from provider invoices and active execution from waiting for a human.
+- **7:00–9:00:** show measured model/application-case results from `model-evaluation.json` and the generated evaluation summary. Distinguish token-price estimates from provider invoices and active execution from waiting for a human. For the bonus point, show the before/after table in `MODEL_COMPARISON.md` (Sonnet to Haiku default: about 11.8 times cheaper per inference, same 8/8) next to the measured manual baseline. Prefer the same-model agent speed change (low effort and parallel lookups) once its after column is measured: it is a change to the agent itself, not only a model choice.
 - **9:00–10:00:** explain limits and next steps; both partners answer a design question.
 
 ## Before class
