@@ -2946,3 +2946,60 @@ details > summary::-webkit-details-marker {
     max-width: 125px;
   }
 }
+
+/* Manual assignment uses the full page rather than nesting a narrow detail column. */
+.assign-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.assign-detail,
+.assign-panels {
+  display: contents;
+}
+.assign-lesson-list .lesson-list {
+  max-height: 440px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.assign-lesson-list,
+.assign-context,
+.assign-instructors,
+.assign-empty {
+  min-width: 0;
+}
+.assign-candidate-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 10px;
+}
+.assign-candidate-grid .suggest {
+  height: 100%;
+}
+.assign-client-grid {
+  display: grid;
+  gap: 8px 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+}
+.assign-client-grid .client {
+  margin: 0;
+  border-top: 0;
+}
+@media (min-width: 900px) {
+  .assign-layout {
+    grid-template-columns: minmax(270px, 0.85fr) minmax(0, 1.4fr);
+  }
+  .assign-lesson-list {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .assign-context,
+  .assign-empty {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .assign-instructors {
+    grid-column: 1 / -1;
+  }
+}

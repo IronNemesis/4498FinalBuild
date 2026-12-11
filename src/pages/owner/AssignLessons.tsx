@@ -28,14 +28,7 @@ import {
 } from '../../domain/rules'
 import { assignLesson, openToAvailable } from '../../domain/ops'
 import { fmtDate, fmtDateTime, fmtRange } from '../../domain/time'
-import {
-  Alert,
-  Empty,
-  LessonRow,
-  StatusBadge,
-  useResultToast,
-  revealDetail,
-} from '../../components/ui'
+import { Alert, Empty, LessonRow, StatusBadge, useResultToast } from '../../components/ui'
 import type { Lesson, Result } from '../../domain/types'
 
 export default function AssignLessons() {
@@ -71,8 +64,8 @@ export default function AssignLessons() {
           Also show Available lessons
         </label>
       </div>
-      <div className="split">
-        <div className="card">
+      <div className="assign-layout">
+        <div className="card assign-lesson-list">
           <div className="card-head">
             <h2>
               <UserCog size={17} /> {includeAvailable ? 'Needs an instructor' : 'Unassigned'}
@@ -88,19 +81,21 @@ export default function AssignLessons() {
                   key={l.id}
                   lesson={l}
                   selected={l.id === selectedId}
-                  onClick={() => (setParams({ lesson: l.id }), revealDetail())}
+                  onClick={() => (setParams({ lesson: l.id }), revealAssignment())}
                 />
               ))}
             </div>
           )}
         </div>
-        <div id="detail">
+        <div className="assign-detail">
           {selectedId && selected ? (
             <AssignPanel key={selected.id} lesson={selected} onDone={() => setParams({})} />
           ) : selectedId ? (
-            <Alert kind="warn">That lesson no longer exists.</Alert>
+            <div id="detail" className="assign-empty">
+              <Alert kind="warn">That lesson no longer exists.</Alert>
+            </div>
           ) : (
-            <div className="card">
+            <div id="detail" className="card assign-empty">
               <Empty icon={MousePointerClick}>
                 Select a lesson to see suggested instructors and assign it.
               </Empty>
@@ -155,7 +150,7 @@ function AssignPanel({ lesson, onDone }: { lesson: Lesson; onDone: () => void })
 
   if (lesson.cancelled)
     return (
-      <div className="card stack">
+      <div id="detail" className="card stack assign-context">
         <Alert kind="error">
           This lesson was cancelled ({lesson.cancelled.reason}). Any assignment in progress was
           discarded and it has been removed from the Unassigned lessons.
@@ -167,8 +162,8 @@ function AssignPanel({ lesson, onDone }: { lesson: Lesson; onDone: () => void })
     )
 
   return (
-    <div className="detail-grid">
-      <div className="stack">
+    <div className="assign-panels">
+      <div id="detail" className="stack assign-context">
         <div className="card">
           <div className="card-head">
             <div>
@@ -205,19 +200,21 @@ function AssignPanel({ lesson, onDone }: { lesson: Lesson; onDone: () => void })
             </dd>
             <dt>Clients</dt>
             <dd>
-              {lesson.clients.map((c, i) => (
-                <div key={i} className="client">
-                  <span className="initials">
-                    {`${c.firstName[0] ?? ''}${c.lastName[0] ?? ''}`.toUpperCase() || '?'}
-                  </span>
-                  <span>
-                    {c.firstName} {c.lastName}
-                    <div className="tiny">
-                      Age {c.age ?? 'not provided'} · {c.skillLevel ?? 'skill not provided'}
-                    </div>
-                  </span>
-                </div>
-              ))}
+              <div className="assign-client-grid">
+                {lesson.clients.map((c, i) => (
+                  <div key={i} className="client">
+                    <span className="initials">
+                      {`${c.firstName[0] ?? ''}${c.lastName[0] ?? ''}`.toUpperCase() || '?'}
+                    </span>
+                    <span>
+                      {c.firstName} {c.lastName}
+                      <div className="tiny">
+                        Age {c.age ?? 'not provided'} · {c.skillLevel ?? 'skill not provided'}
+                      </div>
+                    </span>
+                  </div>
+                ))}
+              </div>
             </dd>
             <dt>Customer notes</dt>
             <dd>{lesson.customerNotes || <span className="muted">None</span>}</dd>
@@ -292,7 +289,7 @@ function AssignPanel({ lesson, onDone }: { lesson: Lesson; onDone: () => void })
         )}
       </div>
 
-      <div className="card stack">
+      <div className="card stack assign-instructors">
         <div className="card-head" style={{ marginBottom: 0 }}>
           <div>
             <h2>
@@ -353,40 +350,45 @@ function AssignPanel({ lesson, onDone }: { lesson: Lesson; onDone: () => void })
                   })}
                 </select>
               ) : (
-                suggestions.map((s) => {
-                  const takenElsewhere = pickedIds.includes(s.user.id) && picks[p.id] !== s.user.id
-                  if (takenElsewhere) return null
-                  const on = picks[p.id] === s.user.id
-                  return (
-                    <label key={s.user.id} className={`suggest ${on ? 'on' : ''}`}>
-                      <input
-                        type="radio"
-                        name={`pos-${i}`}
-                        checked={on}
-                        onChange={() => setPicks({ ...picks, [p.id]: s.user.id })}
-                      />
-                      <div className="flex-1">
-                        <div className="row tight">
-                          <span className="name">{s.user.name}</span>
-                          {s.previous && <span className="badge b-blue">Previous instructor</span>}
-                          <span className="badge b-gray">
-                            {s.weekCount} lesson{s.weekCount === 1 ? '' : 's'} this week
-                          </span>
-                        </div>
-                        <div className="tiny muted" style={{ marginTop: 2 }}>
-                          Prefers {s.user.preferences.ageGroups.join(', ')} ·{' '}
-                          {s.user.preferences.skillLevels.join(', ')} · max{' '}
-                          {s.user.preferences.maxLessonsPerDay}/day
-                        </div>
-                        {s.mismatches.map((m) => (
-                          <div key={m} className="warnline">
-                            <TriangleAlert size={12} /> {m}
+                <div className="assign-candidate-grid">
+                  {suggestions.map((s) => {
+                    const takenElsewhere =
+                      pickedIds.includes(s.user.id) && picks[p.id] !== s.user.id
+                    if (takenElsewhere) return null
+                    const on = picks[p.id] === s.user.id
+                    return (
+                      <label key={s.user.id} className={`suggest ${on ? 'on' : ''}`}>
+                        <input
+                          type="radio"
+                          name={`pos-${i}`}
+                          checked={on}
+                          onChange={() => setPicks({ ...picks, [p.id]: s.user.id })}
+                        />
+                        <div className="flex-1">
+                          <div className="row tight">
+                            <span className="name">{s.user.name}</span>
+                            {s.previous && (
+                              <span className="badge b-blue">Previous instructor</span>
+                            )}
+                            <span className="badge b-gray">
+                              {s.weekCount} lesson{s.weekCount === 1 ? '' : 's'} this week
+                            </span>
                           </div>
-                        ))}
-                      </div>
-                    </label>
-                  )
-                })
+                          <div className="tiny muted" style={{ marginTop: 2 }}>
+                            Prefers {s.user.preferences.ageGroups.join(', ')} ·{' '}
+                            {s.user.preferences.skillLevels.join(', ')} · max{' '}
+                            {s.user.preferences.maxLessonsPerDay}/day
+                          </div>
+                          {s.mismatches.map((m) => (
+                            <div key={m} className="warnline">
+                              <TriangleAlert size={12} /> {m}
+                            </div>
+                          ))}
+                        </div>
+                      </label>
+                    )
+                  })}
+                </div>
               )}
             </div>
           ))
@@ -439,7 +441,7 @@ function AssignPanel({ lesson, onDone }: { lesson: Lesson; onDone: () => void })
         )}
         <div className="divider" style={{ margin: 0 }} />
         <p className="tiny muted">
-          After assigning, each instructor is emailed and must accept by{' '}
+          After assigning, each instructor receives an in-app request and must accept by{' '}
           {fmtDateTime(acceptanceDeadline(lesson.start, now))}
           {lesson.start - now > 24 * 3_600_000
             ? ' (24 hours before the start)'
@@ -451,5 +453,13 @@ function AssignPanel({ lesson, onDone }: { lesson: Lesson; onDone: () => void })
         </p>
       </div>
     </div>
+  )
+}
+
+function revealAssignment() {
+  if (window.innerWidth >= 900) return
+  setTimeout(
+    () => document.getElementById('detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+    60,
   )
 }
