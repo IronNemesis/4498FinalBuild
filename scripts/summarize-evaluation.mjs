@@ -1,5 +1,8 @@
 import fs from 'node:fs'
 const report = JSON.parse(fs.readFileSync('docs/model-evaluation.json', 'utf8'))
+for (const model of report.models) {
+ if (model.cases.some(c=>!Number.isFinite(c.aiToolMs)) || model.cases.reduce((sum,c)=>sum+c.aiToolMs,0)!==model.modelElapsedMs) throw new Error('Per-case server timing does not reconcile with model totals.')
+}
 const lines = [
   '# Live model/application evaluation',
   '',
@@ -31,7 +34,7 @@ lines.push(
 for (const c of report.models[0].cases) {
   const other = report.models[1].cases.find((x) => x.id === c.id)
   lines.push(
-    `| ${c.id} | ${(c.elapsedMs / 1000).toFixed(2)} | ${(other.elapsedMs / 1000).toFixed(2)} | $${(c.estimatedCost || 0).toFixed(6)} | $${(other.estimatedCost || 0).toFixed(6)} |`,
+    `| ${c.id} | ${(c.aiToolMs / 1000).toFixed(2)} | ${(other.aiToolMs / 1000).toFixed(2)} | $${(c.estimatedCost || 0).toFixed(6)} | $${(other.estimatedCost || 0).toFixed(6)} |`,
   )
 }
 lines.push(
