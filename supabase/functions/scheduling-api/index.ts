@@ -632,7 +632,9 @@ Deno.serve(async (req) => {
       })
       if (claim.error)
         throw new Error(
-          'GroupMe demo limit reached or message unavailable (3 posts/minute, 10/day). No new post was sent.',
+          claim.error.message.includes('GroupMe demo limit')
+            ? 'GroupMe demo limit reached (3 posts/minute, 10/day). No new post was sent.'
+            : 'Could not reserve this message for sending. No new post was sent.',
         )
       if (!claim.data) throw new Error('Another request already handled this message.')
       try {

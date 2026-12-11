@@ -119,7 +119,9 @@ export default function Agent() {
         <div>
           <ShieldCheck size={19} />
           <b>Review first</b>
-          <span>{state?.integrations.groupme ? 'GroupMe connected' : 'GroupMe setup pending'}</span>
+          <span>
+            {state?.integrations.groupme ? 'GroupMe bot configured' : 'GroupMe setup pending'}
+          </span>
         </div>
       </div>
       <Tabs
