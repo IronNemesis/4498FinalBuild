@@ -32,6 +32,19 @@ Cost calculation uses provider-reported input/output tokens and published USD ra
 
 The per-case wall-clock values in JSON include deliberate harness pacing to respect the 8/minute inference cap. The AI + tool duration is measured separately inside the server.
 
+## Before and after: efficiency change
+
+Change: the default recommendation model was switched from Sonnet 5.5 to Haiku 5.5 after both passed the same eight cases, with a response schema enforcing the output format.
+
+| | Before (Sonnet 5.5) | After (Haiku 5.5) |
+|---|---:|---:|
+| Cases passed | 8/8 | 8/8 |
+| Token cost estimate per inference | $0.011984 | $0.001018 |
+| Token cost estimate per full suite | $0.083890 | $0.007127 |
+| Mean AI + tool time per inference | 5.67 s | 7.91 s |
+
+Result: about 11.8 times cheaper per inference with the same pass count. It was not faster: Haiku averaged 2.24 s more per inference in this sample, which is small next to the human review step. The response schema matters to this change: before it, Haiku passed 7/8 (malformed JSON on a two-instructor session).
+
 ## Manual baseline still to record
 
 A teammate should time the same N1 selection by hand using the availability, preference, history and workload screens, including writing a short justification. Record the measured seconds and any errors here before presenting. No human baseline is invented. AI times exclude the human approval/acceptance wait.
