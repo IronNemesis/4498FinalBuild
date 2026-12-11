@@ -1,5 +1,5 @@
 import {
-  lessonOptionLabel,
+  lessonOptions,
   cleanMeetingLocation,
 } from '../../../supabase/functions/_shared/presentation'
 import { fixtures } from '../../../supabase/functions/_shared/fixtures'
@@ -163,9 +163,9 @@ export default function Agent() {
                 }}
               >
                 <option value="">Choose a lesson with an open position</option>
-                {lessons.map((l) => (
+                {lessonOptions(lessons).map(({ lesson: l, label }) => (
                   <option key={l.id} value={l.id}>
-                    {lessonOptionLabel(l)}
+                    {label}
                   </option>
                 ))}
               </select>

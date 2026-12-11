@@ -2,9 +2,18 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { seed } from '../supabase/functions/_shared/domain/seed.ts'
 import { combine } from '../supabase/functions/_shared/domain/time.ts'
-import { lessonOptionLabel, reviewGroups } from '../supabase/functions/_shared/presentation.ts'
+import {
+  lessonOptionLabel,
+  lessonOptions,
+  reviewGroups,
+} from '../supabase/functions/_shared/presentation.ts'
 const now = combine('2026-12-11', '10:00')
 const base = seed(now).lessons[0]
+test('otherwise identical lesson choices remain distinguishable', () => {
+  const options = lessonOptions([base, { ...base, id: 'another' }])
+  assert.notEqual(options[0].label, options[1].label)
+  assert.ok(options[1].label.endsWith('Copy 2'))
+})
 test('lesson choices show useful details without raw practice identifiers', () => {
   const label = lessonOptionLabel({
     ...base,

@@ -20,6 +20,18 @@ export function lessonOptionLabel(lesson: Lesson): string {
   const location = cleanMeetingLocation(lesson.location).split(' – ')[0] || 'Location needed'
   return `${fmtDate(lesson.start)}, ${fmtTime(lesson.start)} · ${lesson.type} · ${people} · ${location}${practice ? ` · Practice ${practice}` : ''}`
 }
+export function lessonOptions(lessons: Lesson[]) {
+  const labels = lessons.map(lessonOptionLabel)
+  const counts = new Map<string, number>()
+  for (const label of labels) counts.set(label, (counts.get(label) || 0) + 1)
+  const seen = new Map<string, number>()
+  return lessons.map((lesson, index) => {
+    const label = labels[index]
+    const occurrence = (seen.get(label) || 0) + 1
+    seen.set(label, occurrence)
+    return { lesson, label: counts.get(label)! > 1 ? `${label} · Copy ${occurrence}` : label }
+  })
+}
 export function reviewGroups(lessons: Lesson[]) {
   const missing = lessons.filter((l) => l.missingFields.length > 0)
   return {
