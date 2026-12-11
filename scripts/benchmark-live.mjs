@@ -22,7 +22,7 @@ for (const model of models) {
   const results = []
   let totals = { inputTokens: 0, outputTokens: 0, estimatedCost: 0, modelElapsedMs: 0 }
   async function getCase(id) {
-    const data = await call('loadCase', [id])
+    const data = await call('loadCase', [id, true])
     assert.ok(data.result.ok)
     const l = data.db.lessons.find((l) => l.id === data.result.value.lessonId)
     return { data, lesson: l }

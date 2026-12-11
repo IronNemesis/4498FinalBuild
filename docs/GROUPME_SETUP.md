@@ -1,6 +1,6 @@
 # Enable the optional GroupMe channel
 
-**Current project:** the bot ID has been securely provisioned and the app reports connected. A reviewable integration-test draft is saved; sending it still requires approval.
+**Current project (December 11):** the bot ID is provisioned. The delivery audit records two staffing posts accepted by GroupMe (HTTP 202), at 10:08 and 10:10 a.m. Pacific. This verifies provider acceptance, not that each recipient read them. Sending another draft still requires owner approval. The nightly job prepares drafts; automatic daily posting and instructor DMs are not implemented.
 
 The grading app already demonstrates a real external service through Open-Meteo. GroupMe adds outbound team notifications and an especially visible approval checkpoint. Email is not required for this demo.
 
@@ -14,3 +14,5 @@ The grading app already demonstrates a real external service through Open-Meteo.
 GroupMe bot messages are group-wide, not private instructor emails. Drafts omit customer contacts. An HTTP acknowledgement is not proof that every person read the message. If delivery becomes unknown, inspect the group before creating another draft; the app never blindly retries the uncertain action.
 
 Official API: https://dev.groupme.com/tutorials/bots
+
+For the presentation, use one team group for a concise digest and link instructors to their authenticated in-app schedules. A standard group bot does not privately DM individual instructors. DMs would require a separate user-account integration, a dedicated account token and instructor-to-GroupMe-user-ID mapping, followed by live testing. Do not interpret the bot's `dm_notification` option as arbitrary DM delivery. See https://groupme-js.github.io/GroupMeCommunityDocs/examples/.

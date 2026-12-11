@@ -6,7 +6,7 @@ import { runScheduler } from '../_shared/domain/scheduler.ts'
 import { withDatabase } from '../_shared/domain/store.ts'
 import { isOpen, holds } from '../_shared/domain/rules.ts'
 import { fmtDateTime, dayKey, minOfDay, addDays, toHM } from '../_shared/domain/time.ts'
-import { fixtures, fixtureSlot } from '../_shared/fixtures.ts'
+import { fixtures, fixtureSlot, reusableFixture } from '../_shared/fixtures.ts'
 import { summaryTexts } from '../_shared/summaries.ts'
 import { lookupMarineContext } from '../_shared/marine.ts'
 import { candidatesFor, validateProposal } from '../_shared/staffing.ts'
@@ -85,7 +85,11 @@ async function agentState(me: User) {
   if (me.role !== 'owner') return null
   const [runs, memories, messages] = await Promise.all([
     service.from('ccss_runs').select('*').order('created_at', { ascending: false }).limit(40),
-    service.from('ccss_memory').select('*').order('created_at', { ascending: false }),
+    service
+      .from('ccss_memory')
+      .select('*')
+      .is('archived_at', null)
+      .order('created_at', { ascending: false }),
     service.from('ccss_messages').select('*').order('created_at', { ascending: false }).limit(80),
   ])
   return {
@@ -189,6 +193,7 @@ async function recommend(db: DB, _me: User, authId: string, args: unknown[]) {
     await service
       .from('ccss_memory')
       .select('id,text')
+      .is('archived_at', null)
       .order('created_at', { ascending: false })
       .limit(15),
   )
@@ -450,6 +455,15 @@ Deno.serve(async (req) => {
       if (me.role !== 'owner') throw new Error('Owner access required.')
       const spec = fixtures.find((c) => c.id === args[0])
       if (!spec) throw new Error('Unknown test case.')
+      const existing = !args[1] && reusableFixture(db, spec.id, now)
+      if (existing)
+        return json(
+          await snapshot(db, revision, me, {
+            ok: true,
+            value: { lessonId: existing.id, bookingNumber: existing.bookingNumber },
+            message: `Opened existing ${spec.id} exercise. No duplicate booking was added.`,
+          }),
+        )
       const batch = Date.now().toString(36)
       const input: operations.BookingInput = {
         bookingNumber: spec.id + '-' + batch,
@@ -513,8 +527,14 @@ Deno.serve(async (req) => {
         const text = String(args[0] || '').trim()
         if (!text || text.length > 1000)
           throw new Error('Enter a preference up to 1,000 characters.')
-        checked(await service.from('ccss_memory').insert({ text, created_by: user.id }))
-      } else checked(await service.from('ccss_memory').delete().eq('id', args[0]))
+        checked(await service.rpc('ccss_save_memory', { content: text, actor: user.id }))
+      } else
+        checked(
+          await service
+            .from('ccss_memory')
+            .update({ archived_at: new Date().toISOString() })
+            .eq('id', args[0]),
+        )
       return json(
         await snapshot(db, revision, me, { ok: true, value: null, message: 'Memory updated.' }),
       )

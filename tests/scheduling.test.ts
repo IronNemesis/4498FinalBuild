@@ -143,7 +143,8 @@ test('model cannot select an unavailable instructor or duplicate a person across
     }),
   )
 })
-test('assignment approval and instructor acceptance remain distinct', () => {
+test('assignment approval and instructor acceptance remain distinct', (t) => {
+  t.mock.method(Date, 'now', () => now)
   const db = seed(now)
   const l = db.lessons.find(
     (l) => l.positions.some((p) => p.state === 'unassigned') && !l.missingFields.length,

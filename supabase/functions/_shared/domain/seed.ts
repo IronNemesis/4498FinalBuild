@@ -536,34 +536,7 @@ export function seed(now: number): DB {
     db.lessons.push(lesson)
   }
 
-  // A booking FareHarbor sent with missing details.
-  db.lessons.push({
-    ...db.lessons[db.lessons.length - 1],
-    id: 'lreview',
-    bookingNumber: String(booking++),
-    start: addDays(today, 6) + 14 * HOUR,
-    end: addDays(today, 6) + 16 * HOUR,
-    type: 'Group Lesson',
-    location: '',
-    clients: [],
-    contact: null,
-    customerNotes: '',
-    groupSize: 3,
-    positions: [
-      {
-        id: 'lreviewp0',
-        instructorId: null,
-        state: 'unassigned',
-        deadline: null,
-        assignedAt: null,
-        acceptedAt: null,
-        notificationFailed: false,
-      },
-    ],
-    missingFields: ['Meeting location', 'Client names'],
-    notes: [],
-    changes: [],
-  })
+  // Missing-field examples are created explicitly through grading case E1.
 
   return db
 }

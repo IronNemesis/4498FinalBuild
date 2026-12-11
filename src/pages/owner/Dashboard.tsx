@@ -1,3 +1,8 @@
+import {
+  reviewGroups,
+  practiceCase,
+  lessonOptionLabel,
+} from '../../../supabase/functions/_shared/presentation'
 // UC-15 View Owner Dashboard
 import { useMemo, useState, type ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
@@ -59,7 +64,7 @@ export default function Dashboard() {
     .filter((l) => l.positions.some((p) => p.state === 'assigned'))
     .sort((a, b) => minDeadline(a) - minDeadline(b))
   const available = upcoming.filter((l) => lessonStatus(l, now) === 'Available')
-  const review = upcoming.filter((l) => l.missingFields.length > 0)
+  const { normal: review, practice: practiceReview } = reviewGroups(upcoming)
   const failed = upcoming.filter(
     (l) =>
       l.positions.some((p) => p.notificationFailed && p.instructorId) || l.fareHarborNotUpdated,
@@ -221,6 +226,30 @@ export default function Dashboard() {
             ))}
           </div>
         </div>
+      )}
+
+      {practiceReview.length > 0 && (
+        <details className="card">
+          <summary>
+            Practice exceptions ({practiceReview.length}) — deliberately incomplete demo data
+          </summary>
+          <p className="muted small">
+            These are grading exercises, not failed real FareHarbor imports. A missing meeting
+            location remains blocked until corrected; it is never guessed.
+          </p>
+          <div className="stack-sm">
+            {practiceReview.map((l) => (
+              <div key={l.id} className="row">
+                <span>
+                  {practiceCase(l)} · {lessonOptionLabel(l)} · Missing: {l.missingFields.join(', ')}
+                </span>
+                <Link className="btn sm" to={`/lesson/${l.id}`}>
+                  Open exercise
+                </Link>
+              </div>
+            ))}
+          </div>
+        </details>
       )}
 
       <div className="grid grid-3">

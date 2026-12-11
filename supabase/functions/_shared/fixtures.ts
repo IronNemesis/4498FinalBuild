@@ -135,3 +135,19 @@ export function fixtureSlot(
   }
   return null
 }
+
+/** Reopening an unfinished exercise must not add another booking or missing-location alert. */
+export function reusableFixture(db: DB, caseId: (typeof fixtures)[number]['id'], now: number) {
+  const spec = fixtures.find((c) => c.id === caseId)!
+  return db.lessons
+    .filter(
+      (l) =>
+        !l.cancelled &&
+        l.start > now &&
+        l.bookingNumber.startsWith(caseId + '-') &&
+        l.groupSize === (caseId === 'N2' ? spec.size * 2 : spec.size) &&
+        l.positions.some((p) => p.state === 'unassigned' || p.state === 'available') &&
+        (caseId !== 'E1' || !l.location.trim()),
+    )
+    .sort((a, b) => b.importedAt - a.importedAt)[0]
+}

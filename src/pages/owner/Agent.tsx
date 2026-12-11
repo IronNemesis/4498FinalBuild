@@ -1,3 +1,7 @@
+import {
+  lessonOptionLabel,
+  cleanMeetingLocation,
+} from '../../../supabase/functions/_shared/presentation'
 import { fixtures } from '../../../supabase/functions/_shared/fixtures'
 import { useState, useRef } from 'react'
 import {
@@ -13,7 +17,7 @@ import {
 import { request } from '../../domain/api'
 import { receive, useStore } from '../../domain/store'
 import { isOpen, isUpcoming, userById, freeInstructorsFor } from '../../domain/rules'
-import { fmtDateTime, fmtDate, fmtRange } from '../../domain/time'
+import { fmtDate, fmtRange } from '../../domain/time'
 import { Alert, Empty, Tabs } from '../../components/ui'
 import type { AgentRun, AgentState, Message } from '../../../supabase/functions/_shared/agent-types'
 
@@ -161,7 +165,7 @@ export default function Agent() {
                 <option value="">Choose a lesson with an open position</option>
                 {lessons.map((l) => (
                   <option key={l.id} value={l.id}>
-                    #{l.bookingNumber} · {fmtDateTime(l.start)} · {l.groupSize} students
+                    {lessonOptionLabel(l)}
                   </option>
                 ))}
               </select>
@@ -172,7 +176,7 @@ export default function Agent() {
                 <span>
                   {fmtDate(selected.start)} · {fmtRange(selected.start, selected.end)}
                 </span>
-                <span>{selected.location}</span>
+                <span>{cleanMeetingLocation(selected.location)}</span>
                 <span>
                   {selected.groupSize} students · {selected.positions.filter(isOpen).length} open
                   instructor positions
@@ -226,7 +230,7 @@ export default function Agent() {
                 </button>
               )}
             </div>
-            {!state?.integrations.ai && (
+            {state && !state.integrations.ai && (
               <Alert kind="warn">
                 Add the Anthropic API key to Supabase Secrets to enable live AI recommendations.
               </Alert>
